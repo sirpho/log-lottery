@@ -9,6 +9,7 @@ import { useToast } from 'vue-toast-notification'
 import dongSound from '@/assets/audio/end.mp3'
 import enterAudio from '@/assets/audio/enter.wav'
 import worldCupAudio from '@/assets/audio/worldcup.mp3'
+import cardBorderImage from '@/assets/images/card-border.png'
 import { CONFETTI_FIRE_MAX_COUNT, SINGLE_TIME_MAX_PERSON_COUNT } from '@/constant/config'
 import i18n from '@/locales/i18n'
 import useStore from '@/store'
@@ -80,7 +81,7 @@ export function useViewModel() {
         scene.background = null // 或者不设置
         // 纹理加载
         const textureLoader = new TextureLoader()
-        cardBgTexture.value = textureLoader.load('https://fe-static.obs.cn-hz1.ctyun.cn/sirpho/border.png')
+        cardBgTexture.value = textureLoader.load(cardBorderImage)
 
         // 透视相机: 视野75，宽高比动态，近平面0.1，远平面2000
         camera = new PerspectiveCamera(75, 1200 / 550, 0.1, 2000)

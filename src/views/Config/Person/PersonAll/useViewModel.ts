@@ -6,6 +6,7 @@ import { inject, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toast-notification'
 import * as XLSX from 'xlsx'
+import rosterTemplateUrl from '@/assets/templates/roster-template.xlsx?url'
 import { loadingKey } from '@/components/Loading'
 import i18n from '@/locales/i18n'
 import useStore from '@/store'
@@ -34,8 +35,7 @@ export function useViewModel({ exportInputFileRef }: { exportInputFileRef: Ref<H
         identity: '',
     })
     async function getExcelTemplateContent() {
-        const fileUrl = `https://fe-static.obs.cn-hz1.ctyun.cn/sirpho/人口登记表-zhCn.xlsx`
-        return await readLocalFileAsArraybuffer(fileUrl)
+        return await readLocalFileAsArraybuffer(rosterTemplateUrl)
     }
     /// 向worker发送消息
     function sendWorkerMessage(message: any) {
@@ -46,8 +46,8 @@ export function useViewModel({ exportInputFileRef }: { exportInputFileRef: Ref<H
     /// 开始导入
     async function startWorker(data: string) {
         loading?.show()
-        getExcelTemplateContent()
-        sendWorkerMessage({ type: 'start', data, templateData: await getExcelTemplateContent() })
+        const templateData = await getExcelTemplateContent()
+        sendWorkerMessage({ type: 'start', data, templateData })
     }
     /**
      * 获取用户数据
@@ -97,16 +97,16 @@ export function useViewModel({ exportInputFileRef }: { exportInputFileRef: Ref<H
         }
     }
     function downloadTemplate() {
-        // 下载
-        const fileUrl = `https://fe-static.obs.cn-hz1.ctyun.cn/sirpho/人口登记表-zhCn.xlsx`
-        fetch(fileUrl)
+        // 下载（使用项目内置模板文件，不依赖外网）
+        fetch(rosterTemplateUrl)
             .then(res => res.blob())
             .then((blob) => {
                 const url = window.URL.createObjectURL(blob)
                 const a = document.createElement('a')
                 a.href = url
-                a.download = '人口登记表'
+                a.download = '人口登记表.xlsx'
                 a.click()
+                window.URL.revokeObjectURL(url)
                 toast.open({
                     message: t('error.downloadSuccess'),
                     type: 'success',

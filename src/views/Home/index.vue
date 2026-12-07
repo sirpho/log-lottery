@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { Dialog, DialogDescription, DialogPanel, DialogTitle } from '@headlessui/vue'
 import { storeToRefs } from 'pinia'
+import backgroundImage from '@/assets/images/background.jpg'
+import wrapBorder1 from '@/assets/images/wrap-border-1.png'
+import wrapBorder2 from '@/assets/images/wrap-border-2.png'
+import wrapBorder3 from '@/assets/images/wrap-border-3.png'
+import wrapBorder4 from '@/assets/images/wrap-border-4.png'
 import useStore from '@/store'
 import HeaderTitle from './components/HeaderTitle/index.vue'
 import OptionButton from './components/OptionsButton/index.vue'
@@ -33,10 +38,10 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } 
         {{ countText }}
       </div>
     </div>
-    <img src="https://fe-static.obs.cn-hz1.ctyun.cn/lottery/wrap-border-1.png" class="wrap-border wrap-border-1" alt="">
-    <img src="https://fe-static.obs.cn-hz1.ctyun.cn/lottery/wrap-border-2.png" class="wrap-border wrap-border-2" alt="">
-    <img src="https://fe-static.obs.cn-hz1.ctyun.cn/lottery/wrap-border-3.png" class="wrap-border wrap-border-3" alt="">
-    <img src="https://fe-static.obs.cn-hz1.ctyun.cn/lottery/wrap-border-4.png" class="wrap-border wrap-border-4" alt="">
+    <img :src="wrapBorder1" class="wrap-border wrap-border-1" alt="">
+    <img :src="wrapBorder2" class="wrap-border wrap-border-2" alt="">
+    <img :src="wrapBorder3" class="wrap-border wrap-border-3" alt="">
+    <img :src="wrapBorder4" class="wrap-border wrap-border-4" alt="">
     <div id="container" ref="containerRef" class="3dContainer" />
   </div>
   <OptionButton
@@ -47,7 +52,7 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } 
     :continue-lottery="continueLottery"
     :quit-lottery="quitLottery"
   />
-  <img src="https://fe-static.obs.cn-hz1.ctyun.cn/lottery/background0120.jpg" class="w-full h-full" alt="">
+  <img :src="backgroundImage" class="w-full h-full" alt="">
   <PrizeList class="absolute left-0 top-32" />
 
   <Dialog :open="visible" class="relative z-50" @close="handleClose">

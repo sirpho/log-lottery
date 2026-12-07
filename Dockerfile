@@ -1,42 +1,23 @@
-# 使用更小的 Node 镜像作为构建基础镜像
-FROM node:22-alpine as builder
+# ---- 构建阶段 ----
+FROM node:22-alpine AS builder
 
-# 设置工作目录
 WORKDIR /usr/src/app
 
-# 将本地的项目文件复制到工作目录
+# 安装 pnpm（锁定大版本，保证构建可复现）
+RUN npm install pnpm@10 -g
+
+# 复制源码（node_modules / dist / .git 已通过 .dockerignore 排除）
 COPY . .
 
-# 安装 pnpm
-RUN npm install pnpm -g
+# 安装依赖并构建
+# 构建产物中的图片、音视频、导入模板均为项目内置资源，运行期不请求外网
+RUN pnpm install \
+    && pnpm build
 
-# 安装依赖
-RUN pnpm install
-
-# 执行构建命令，生成 dist 目录
-RUN pnpm build
-
-# 使用 Nginx 镜像作为运行时镜像
+# ---- 运行阶段 ----
 FROM nginx:1.26
 
-# 复制自定义 nginx 配置
-COPY --from=0 /usr/src/app/dist /usr/share/nginx/html/log-lottery
+COPY --from=builder /usr/src/app/dist /usr/share/nginx/html/log-lottery
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
-# 创建自定义 nginx 配置
-RUN echo "server {\
-    listen 80;\
-    server_name localhost;\
-    location / {\
-        return 301 /log-lottery/;\
-    }\
-    location /log-lottery {\
-        alias /usr/share/nginx/html/log-lottery;\
-        index index.html index.htm;\
-        try_files \$uri \$uri/ /log-lottery/index.html;\
-    }\
-}" > /etc/nginx/conf.d/default.conf
-
-# 暴露容器的 80 端口
 EXPOSE 80
-
-# Nginx 会在容器启动时自动运行，无需手动设置 CMD

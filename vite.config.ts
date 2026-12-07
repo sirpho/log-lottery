@@ -115,6 +115,8 @@ export default defineConfig(({ mode }) => {
                 '@': path.resolve(__dirname, './src'),
             },
         },
+        // 让 xlsx 等模板文件也作为静态资源处理（内网离线部署，模板随包发布）
+        assetsInclude: ['**/*.xlsx'],
         build: {
             outDir: mode === 'file' ? 'dist-file' : 'dist',
             // Tauri 在 Windows 上使用 Chromium，在 macOS 和 Linux 上使用 WebKit

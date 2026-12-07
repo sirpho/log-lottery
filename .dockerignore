@@ -1,2 +1,11 @@
 node_modules
 src-tauri
+.git
+.idea
+.vscode
+.github
+.husky
+dist
+dist-file
+test.html
+*.log

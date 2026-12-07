@@ -2,6 +2,7 @@
 import { toRefs } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import logoSrc from '@/assets/images/logo.png'
 
 const props = defineProps<Props>()
 
@@ -39,7 +40,7 @@ const { t } = useI18n()
 
 <template>
   <div class="absolute z-10 flex flex-col items-center justify-center -translate-x-1/2 left-1/2">
-    <img class="logo1" src="https://fe-static.obs.cn-hz1.ctyun.cn/lottery/logo1.png" width="450" height="70" alt="">
+    <img class="logo1" :src="logoSrc" width="450" height="70" alt="">
     <!--    <h2 -->
     <!--      class="pt-12 m-0 mb-12 tracking-wide text-center leading-12" -->
     <!--      :class="{ 'animate-pulse bg-linear-to-r from-primary via-secondary to-accent bg-clip-text text-transparent': !isTextColor }" -->
