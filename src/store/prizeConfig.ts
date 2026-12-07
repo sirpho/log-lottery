@@ -1,7 +1,7 @@
 import type { IPrizeConfig } from '@/types/storeType'
+import { cloneDeep } from 'lodash-es'
 import { defineStore } from 'pinia'
 import { defaultCurrentPrize, defaultPrizeList } from './data'
-import {cloneDeep} from "lodash-es";
 
 export const usePrizeConfig = defineStore('prize', {
     state() {
@@ -174,6 +174,24 @@ export const usePrizeConfig = defineStore('prize', {
                 item.isUsedCount = 0
             }
             this.prizeConfig = cloneDeep(this.prizeConfig)
+        },
+        // 重置抽奖状态（已抽取数量、内定人员），人员名单重新导入后调用
+        resetDrawState() {
+            for (const item of this.prizeConfig.prizeList) {
+                item.isUsed = false
+                item.isUsedCount = 0
+                item.designatedList = []
+                item.separateCount?.countList?.forEach((separateItem) => {
+                    separateItem.isUsedCount = 0
+                })
+            }
+            this.prizeConfig = cloneDeep(this.prizeConfig)
+            // 重置临时奖项，并把当前奖项指向第一个奖项，避免停留在已抽完的奖项上
+            this.resetTemporaryPrize()
+            const firstPrize = this.prizeConfig.prizeList[0]
+            if (firstPrize) {
+                this.setCurrentPrize(firstPrize)
+            }
         },
     },
     persist: {

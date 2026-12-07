@@ -10,7 +10,7 @@ import dongSound from '@/assets/audio/end.mp3'
 import enterAudio from '@/assets/audio/enter.wav'
 import worldCupAudio from '@/assets/audio/worldcup.mp3'
 import cardBorderImage from '@/assets/images/card-border.png'
-import { CONFETTI_FIRE_MAX_COUNT, SINGLE_TIME_MAX_PERSON_COUNT } from '@/constant/config'
+import { CONFETTI_FIRE_MAX_COUNT } from '@/constant/config'
 import i18n from '@/locales/i18n'
 import useStore from '@/store'
 import { delayAsync } from '@/utils'
@@ -46,7 +46,8 @@ export function useViewModel() {
     const currentStatus = ref<LotteryStatus>(LotteryStatus.init) // 0为初始状态， 1为抽奖准备状态，2为抽奖中状态，3为抽奖结束状态
     const tableData = ref<any[]>([])
     const luckyTargets = ref<any[]>([])
-    const luckyCount = ref(10)
+    // 本次抽奖人数，每次开始抽奖时按「当前批次剩余人数」（未分批时为该奖项剩余人数）计算
+    const luckyCount = ref(0)
     const personPool = ref<IPersonConfig[]>([])
     const intervalTimer = ref<any>(null)
     const isInitialDone = ref<boolean>(false)
@@ -213,12 +214,12 @@ export function useViewModel() {
             else {
                 isShowLuckyTargets.value = true
 
-                // 获取所有中奖人员的 uid（或其他唯一标识）
-                const luckyKeyList = luckyTargets.value.map(target => `${target.uid} ${target.name}`)
+                // 获取所有中奖人员的 uid（或其他唯一标识），用 Set 查找，避免一次抽很多人时 O(n*m) 遍历
+                const luckyKeySet = new Set(luckyTargets.value.map(target => `${target.uid} ${target.name}`))
                 // 找出所有中奖卡片在 cardList 中的索引
                 const luckyCardIndices: number[] = []
                 cardList.value.forEach((card, index) => {
-                    if (luckyKeyList.includes(card.name)) {
+                    if (luckyKeySet.has(card.name)) {
                         luckyCardIndices.push(index)
                     }
                 })
@@ -483,9 +484,7 @@ export function useViewModel() {
 
             return
         }
-        // 默认置为单次抽奖最大个数
-        luckyCount.value = SINGLE_TIME_MAX_PERSON_COUNT
-        // 还剩多少人未抽
+        // 本次抽取人数：未配置分批时抽完该奖项剩余全部人数；配置了分批则取第一个未抽完批次的剩余人数
         let leftover = currentPrize.value.count - currentPrize.value.isUsedCount
         const customCount = currentPrize.value.separateCount
         if (customCount && customCount.enable && customCount.countList.length > 0) {
@@ -497,7 +496,7 @@ export function useViewModel() {
                 }
             }
         }
-        luckyCount.value = leftover < luckyCount.value ? leftover : luckyCount.value
+        luckyCount.value = leftover
         // 重构抽奖函数
         luckyTargets.value = getRandomElements(personPool.value, luckyCount.value, designatedPersonList)
         luckyTargets.value.forEach((item) => {

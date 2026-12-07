@@ -57,6 +57,8 @@ export function useViewModel({ exportInputFileRef }: { exportInputFileRef: Ref<H
             worker.onmessage = (e) => {
                 if (e.data.type === 'done') {
                     personConfig.resetPerson()
+                    // 人员名单已变更，重置奖品抽取状态、内定人员与中奖人员
+                    prizeConfig.resetDrawState()
                     personConfig.addNotPersonList(e.data.data)
                     // 提示导入成功
                     toast.open({

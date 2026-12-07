@@ -45,6 +45,7 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } 
     <div id="container" ref="containerRef" class="3dContainer" />
   </div>
   <OptionButton
+    v-if="!visible"
     :current-status="currentStatus"
     :table-data="tableData"
     :start-lottery="startLottery"
@@ -55,25 +56,26 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } 
   <img :src="backgroundImage" class="w-full h-full" alt="">
   <PrizeList class="absolute left-0 top-32" />
 
-  <Dialog :open="visible" class="relative z-50" @close="handleClose">
+  <!-- 层级需高于操作按钮（#menu 为 z-index:100），否则中奖弹框出现时按钮会盖在弹框之上 -->
+  <Dialog :open="visible" class="relative z-[200]" @close="handleClose">
     <!-- The backdrop, rendered as a fixed sibling to the panel container -->
     <div class="fixed inset-0 bg-black/30" aria-hidden="true" />
     <!-- Full-screen container to center the panel -->
     <div class="fixed inset-0 flex w-screen items-center justify-center p-4">
-      <DialogPanel class="rounded w-6/10 p-6 shadow-md" style="background: #B70500">
-        <DialogTitle class="font-bold text-lg">
+      <DialogPanel class="rounded w-6/10 p-6 shadow-md flex flex-col max-h-[85vh]" style="background: #B70500">
+        <DialogTitle class="font-bold text-lg shrink-0">
           <p class="w-full flex items-center justify-center gap-2">
             <span>
               {{ title || '中奖人员' }}
             </span>
           </p>
         </DialogTitle>
-        <div style="background: #FFFCF5; border-radius: 8px;color: #333333; margin-top: 12px">
+        <div class="winner-list flex-1 min-h-0 overflow-y-auto" style="background: #FFFCF5; border-radius: 8px;color: #333333; margin-top: 12px">
           <DialogDescription v-for="item in luckyTargets" :key="item.uid" class="py-4 flex items-center justify-center">
             {{ item.uid }} {{ item.name }}
           </DialogDescription>
         </div>
-        <div class="mr-4 mt-4 flex justify-center">
+        <div class="mt-4 flex justify-center shrink-0">
           <button class="btn" style="background: #ffd7d7; color: #b70500;border-color: #b70500; width: 220px" @click="handleClose">
             确定
           </button>
@@ -142,5 +144,23 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } 
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.winner-list {
+  scrollbar-width: thin;
+  scrollbar-color: #d8a7a7 transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #d8a7a7;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 </style>
