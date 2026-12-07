@@ -95,6 +95,7 @@ out
 .nuxt
 dist
 dist-file
+release
 
 # Gatsby files
 .cache/
