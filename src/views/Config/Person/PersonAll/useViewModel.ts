@@ -148,6 +148,8 @@ export function useViewModel({ exportInputFileRef }: { exportInputFileRef: Ref<H
 
     function deleteAll() {
         personConfig.deleteAllPerson()
+        // 人员已全部删除，奖项的已抽取进度、内定人员一并清空
+        prizeConfig.resetDrawState()
     }
 
     function delPersonItem(row: IPersonConfig) {

@@ -1,4 +1,4 @@
-import type { IPrizeConfig } from '@/types/storeType'
+import type { IPersonConfig, IPrizeConfig } from '@/types/storeType'
 import { cloneDeep } from 'lodash-es'
 import { defineStore } from 'pinia'
 import { defaultCurrentPrize, defaultPrizeList } from './data'
@@ -165,6 +165,41 @@ export const usePrizeConfig = defineStore('prize', {
                     frequency: 1,
                     designatedList: [],
                 } as IPrizeConfig,
+            }
+        },
+        // 按实际中奖名单重新计算指定奖项的已抽取进度（删除中奖人员、移回未中奖名单后调用）
+        // prizeIds: 受影响的奖项 id（只重算这些，避免覆盖其它奖项手动设置的「已抽取」）
+        // personList: 变更后的全部人员名单
+        syncUsedCountByWinners(prizeIds: string[], personList: IPersonConfig[]) {
+            let isChanged = false
+            for (const prizeId of prizeIds) {
+                const prize = this.prizeConfig.prizeList.find(item => item.id === prizeId)
+                if (!prize) {
+                    continue
+                }
+                // 该奖项当前实际中奖人数
+                const actualCount = personList.filter(person => person.isWin && person.prizeId?.includes(prizeId)).length
+                const usedCount = Math.min(actualCount, prize.count)
+                prize.isUsedCount = usedCount
+                prize.isUsed = prize.count > 0 && usedCount >= prize.count
+                // 分批进度按批次顺序回填
+                let remaining = usedCount
+                prize.separateCount?.countList?.forEach((separateItem) => {
+                    const used = Math.max(0, Math.min(remaining, separateItem.count))
+                    separateItem.isUsedCount = used
+                    remaining -= used
+                })
+                isChanged = true
+            }
+            if (isChanged) {
+                // 重新赋值以触发依赖刷新与本地持久化
+                this.prizeConfig = cloneDeep(this.prizeConfig)
+                // 让 currentPrize 重新指向列表中的对象，避免后续抽奖时改到游离副本
+                const currentPrizeId = this.prizeConfig.currentPrize?.id
+                const matchedPrize = this.prizeConfig.prizeList.find(item => item.id === currentPrizeId)
+                if (matchedPrize) {
+                    this.setCurrentPrize(matchedPrize)
+                }
             }
         },
         // 清空中奖信息

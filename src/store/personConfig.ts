@@ -103,6 +103,8 @@ export const usePersonConfig = defineStore('person', () => {
         if (person.id === undefined || person.id == null) {
             return
         }
+        // 记录该人员中过的奖项，移出中奖名单后用于回退对应奖项的已抽取进度
+        const prizeIds = [...(person.prizeId || [])]
         const alreadyPersonListLength = personConfig.value.alreadyPersonList.length
         for (let i = 0; i < personConfig.value.allPersonList.length; i++) {
             if (person.id === personConfig.value.allPersonList[i].id) {
@@ -121,16 +123,26 @@ export const usePersonConfig = defineStore('person', () => {
             )
         }
         personDb.deleteData('alreadyPersonList', person)
+        // 回退该奖项的已抽取进度，避免回到抽奖页仍显示已抽完
+        if (prizeIds.length > 0) {
+            usePrizeConfig().syncUsedCountByWinners(prizeIds, toRaw(personConfig.value.allPersonList))
+        }
     }
     // 删除指定人员
     function deletePerson(person: IPersonConfig) {
         if (person.id !== undefined || person.id != null) {
+            // 记录该人员中过的奖项，删除后用于回退对应奖项的已抽取进度
+            const prizeIds = [...(person.prizeId || [])]
             const allPersonListRaw = toRaw(personConfig.value.allPersonList)
             const alreadyPersonListRaw = toRaw(personConfig.value.alreadyPersonList)
             personConfig.value.allPersonList = allPersonListRaw.filter((item: IPersonConfig) => item.id !== person.id)
             personConfig.value.alreadyPersonList = alreadyPersonListRaw.filter((item: IPersonConfig) => item.id !== person.id)
             personDb.deleteData('allPersonList', person)
             personDb.deleteData('alreadyPersonList', person)
+            // 回退该奖项的已抽取进度，避免回到抽奖页仍显示已抽完
+            if (prizeIds.length > 0) {
+                usePrizeConfig().syncUsedCountByWinners(prizeIds, toRaw(personConfig.value.allPersonList))
+            }
         }
     }
     // 删除所有人员
