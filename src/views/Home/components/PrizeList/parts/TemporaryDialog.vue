@@ -30,56 +30,46 @@ defineExpose({
     @submit-data="submitData"
   />
   <dialog id="my_modal_1" ref="dialogRef" class="border-none modal">
-    <div class="modal-box">
+    <div class="modal-box max-w-md">
       <h3 class="text-lg font-bold">
         {{ t('dialog.titleTemporary') }}
       </h3>
-      <div class="flex flex-col gap-3">
-        <label class="flex w-full max-w-xs">
-          <div class="label">
-            <span class="label-text">{{ t('table.name') }}:</span>
-          </div>
+      <div class="flex flex-col gap-4 pt-4">
+        <div class="flex items-center gap-3">
+          <span class="w-28 shrink-0 text-sm leading-tight text-right">{{ t('table.prizeName') }}</span>
           <input
             v-model="temporaryPrize.name" type="text" :placeholder="t('placeHolder.name')"
-            class="max-w-xs input-sm input input-bordered"
+            class="w-full input-sm input input-bordered"
           >
-        </label>
-        <label class="flex w-full max-w-xs">
-          <div class="label">
-            <span class="label-text">{{ t('table.fullParticipation') }}</span>
-          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-28 shrink-0 text-sm leading-tight text-right">{{ t('table.fullParticipation') }}</span>
           <input
-            type="checkbox" :checked="temporaryPrize.isAll"
-            class="mt-2 border-solid checkbox checkbox-secondary border"
-            @change="temporaryPrize.isAll = !temporaryPrize.isAll"
+            v-model="temporaryPrize.isAll" type="checkbox"
+            class="border-solid checkbox checkbox-secondary checkbox-sm border"
           >
-        </label>
-        <label class="flex w-full max-w-xs">
-          <div class="label">
-            <span class="label-text">{{ t('table.setLuckyNumber') }}</span>
-          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-28 shrink-0 text-sm leading-tight text-right">{{ t('table.setLuckyNumber') }}</span>
           <input
-            v-model="temporaryPrize.count" type="number" :placeholder="t('placeHolder.winnerCount')" class="max-w-xs input-sm input input-bordered"
+            v-model="temporaryPrize.count" type="number" :placeholder="t('placeHolder.winnerCount')"
+            class="w-full input-sm input input-bordered"
             @change="changePersonCount"
           >
-        </label>
-        <label class="flex w-full max-w-xs">
-          <div class="label">
-            <span class="label-text">{{ t('table.luckyPeopleNumber') }}</span>
-          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-28 shrink-0 text-sm leading-tight text-right">{{ t('table.luckyPeopleNumber') }}</span>
           <input
             v-model="temporaryPrize.isUsedCount" disabled type="number" :placeholder="t('placeHolder.winnerCount')"
-            class="max-w-xs input-sm input input-bordered"
+            class="w-full input-sm input input-bordered"
           >
-        </label>
-        <label v-if="temporaryPrize.separateCount" class="flex w-full max-w-xs">
-          <div class="label">
-            <span class="label-text">{{ t('table.onceNumber') }}</span>
-          </div>
-          <div class="flex justify-start h-full" @click="selectPrize(temporaryPrize)">
+        </div>
+        <div v-if="temporaryPrize.separateCount" class="flex items-center gap-3">
+          <span class="w-28 shrink-0 text-sm leading-tight text-right">{{ t('table.onceNumber') }}</span>
+          <div class="flex-1 min-w-0" @click="selectPrize(temporaryPrize)">
             <ul
               v-if="temporaryPrize.separateCount.countList.length"
-              class="flex flex-wrap w-full h-full gap-1 p-0 pt-1 m-0 cursor-pointer"
+              class="flex flex-wrap gap-1 p-0 m-0 cursor-pointer"
             >
               <li
                 v-for="se in temporaryPrize.separateCount.countList"
@@ -99,24 +89,25 @@ defineExpose({
             </ul>
             <button v-else class="btn btn-secondary btn-xs">{{ t('button.setting') }}</button>
           </div>
-        </label>
-        <label class="flex w-full max-w-xs">
-          <div class="label">
-            <span class="label-text">{{ t('table.image') }}</span>
-          </div>
-          <select v-model="temporaryPrize.picture" class="flex-1 w-12 select select-warning select-sm">
-            <option v-if="temporaryPrize.picture.id" :value="{ id: '', name: '', url: '' }">❌
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-28 shrink-0 text-sm leading-tight text-right">{{ t('table.image') }}</span>
+          <select v-model="temporaryPrize.picture" class="w-full select select-warning select-sm">
+            <option v-if="temporaryPrize.picture.id" :value="{ id: '', name: '', url: '' }">
+              ❌
             </option>
-            <option disabled selected>{{ t('table.selectPicture') }}</option>
-            <option v-for="picItem in localImageList" :key="picItem.id" class="w-auto" :value="picItem">{{
-              picItem.name }}
+            <option disabled selected>
+              {{ t('table.selectPicture') }}
+            </option>
+            <option v-for="picItem in localImageList" :key="picItem.id" class="w-auto" :value="picItem">
+              {{ picItem.name }}
             </option>
           </select>
-        </label>
+        </div>
       </div>
       <div class="modal-action">
         <form method="dialog" class="flex gap-3">
-          <button class="btn btn-sm" @click="submitTemporaryPrize">
+          <button class="btn btn-primary btn-sm" @click="submitTemporaryPrize">
             {{ t('button.confirm') }}
           </button>
           <button class="btn btn-sm">

@@ -23,6 +23,9 @@ export const errorEn = {
     deleteFail: '删除失败',
     success: 'Success',
     fail: 'Failed',
+    designatedConflict: '"{name}" is already designated for "{prize}", which cannot be won twice',
+    designatedAlreadyWon: '"{name}" has already won "{prize}" and cannot be designated again',
+    designatedDuplicate: 'Duplicate designated person has been removed',
 }
 
 export const errorZhCn = {
@@ -50,6 +53,9 @@ export const errorZhCn = {
     deleteFail: '删除失败',
     success: '成功',
     fail: '失败',
+    designatedConflict: '「{name}」已内定为「{prize}」，该奖项不可重复中奖，同一人不能重复内定',
+    designatedAlreadyWon: '「{name}」已获得「{prize}」，不能再内定',
+    designatedDuplicate: '已移除重复的内定人员',
 }
 
 export const error = {

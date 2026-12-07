@@ -61,7 +61,7 @@ export function getRandomElements(sourceArray: any[], count: number, designatedP
     // 去掉已经在必中名单中的
     sourceArray = sourceArray.filter(item => !designatedPersonIds.includes(item.id))
 
-    const designatedCount = Math.min(count, designatedPersonIds.length)
+    const designatedCount = Math.min(count, designatedSourceArray.length)
     // 先抽必中的
     getRandom(result, designatedCount, [...(designatedSourceArray || [])])
     // 剩下的

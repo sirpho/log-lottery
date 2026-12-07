@@ -7,7 +7,7 @@ import EditSeparateDialog from '@/components/NumberSeparate/EditSeparateDialog.v
 import PageHeader from '@/components/PageHeader/index.vue'
 import { usePrizeConfig } from './usePrizeConfig'
 
-const { addPrize, resetDefault, delAll, delItem, prizeList, currentPrize, selectedPrize, submitData, changePrizePerson, changePrizeStatus, selectPrize, localImageList, getAllPersonList } = usePrizeConfig()
+const { addPrize, resetDefault, delAll, delItem, prizeList, currentPrize, selectedPrize, submitData, changePrizePerson, changePrizeStatus, selectPrize, localImageList, getAllPersonList, isDesignatedDisabled, handleDesignatedChange } = usePrizeConfig()
 const { t } = useI18n()
 </script>
 
@@ -139,8 +139,14 @@ const { t } = useI18n()
           <div class="label">
             <span class="label-text">内定人员</span>
           </div>
-          <select v-model="item.designatedList" class="truncate select select-warning select-sm" multiple size="1">
-            <option v-for="personItem in getAllPersonList" :key="personItem.id" :title="personItem.name" class="w-full max-w-full" :value="personItem">
+          <select
+            v-model="item.designatedList" class="truncate select select-warning select-sm" multiple size="1"
+            @change="handleDesignatedChange(item)"
+          >
+            <option
+              v-for="personItem in getAllPersonList" :key="personItem.id" :title="personItem.name" class="w-full max-w-full"
+              :value="personItem" :disabled="isDesignatedDisabled(item, personItem)"
+            >
               <span class="truncate w-option-xs">{{ personItem.name }}</span>
             </option>
           </select>

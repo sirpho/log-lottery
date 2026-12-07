@@ -1,8 +1,8 @@
-import type { IPrizeConfig } from '@/types/storeType'
+import type { IPersonConfig, IPrizeConfig } from '@/types/storeType'
 import localforage from 'localforage'
 import { cloneDeep } from 'lodash-es'
 import { storeToRefs } from 'pinia'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useToast } from 'vue-toast-notification'
 import i18n from '@/locales/i18n'
 import useStore from '@/store'
@@ -22,6 +22,81 @@ export function usePrizeConfig() {
 
     const prizeList = ref(cloneDeep(localPrizeList.value))
     const selectedPrize = ref<IPrizeConfig | null>()
+
+    // 已经被「不可重复中奖且未抽完」的奖项内定的记录：人员 id -> 对应奖项列表
+    // 一次算好，避免每个下拉选项都去遍历所有奖项（人员多时选项成千上万）
+    const designatedByPerson = computed(() => {
+        const map = new Map<string, IPrizeConfig[]>()
+        for (const prize of prizeList.value) {
+            if (prize.isAll || prize.isUsed) {
+                continue
+            }
+            for (const person of prize.designatedList || []) {
+                const personId = String(person.id)
+                const record = map.get(personId)
+                if (record) {
+                    record.push(prize)
+                }
+                else {
+                    map.set(personId, [prize])
+                }
+            }
+        }
+
+        return map
+    })
+
+    // 判断某个人能否被设置为该奖项的内定人员
+    // 规则：不可重复中奖的奖项（未勾选「全员参与」）之间，内定人员不能是同一人；已中过奖的人也不能再内定
+    function isDesignatedDisabled(item: IPrizeConfig, person: IPersonConfig) {
+        // 全员参与的奖项允许重复中奖，不做限制
+        if (item.isAll) {
+            return false
+        }
+        if (person.isWin) {
+            return true
+        }
+
+        return (designatedByPerson.value.get(String(person.id)) || []).some(prize => prize.id !== item.id)
+    }
+
+    // 内定人员变更后校验：同一奖项内去重；不可重复中奖的奖项之间不能重复
+    function handleDesignatedChange(item: IPrizeConfig) {
+        const designatedList: IPersonConfig[] = item.designatedList || []
+        const acceptedList: IPersonConfig[] = []
+        const usedIds = new Set<string>()
+        let message = ''
+        for (const person of designatedList) {
+            const personId = String(person.id)
+            // 同一奖项内重复选择，直接去重
+            if (usedIds.has(personId)) {
+                message = message || i18n.global.t('error.designatedDuplicate')
+                continue
+            }
+            usedIds.add(personId)
+            if (!item.isAll) {
+                // 与其它不可重复中奖的奖项冲突
+                const conflictPrize = (designatedByPerson.value.get(personId) || []).find(prize => prize.id !== item.id)
+                if (conflictPrize) {
+                    message = i18n.global.t('error.designatedConflict', { name: person.name, prize: conflictPrize.name })
+                    continue
+                }
+                // 已经中过奖
+                if (person.isWin) {
+                    message = i18n.global.t('error.designatedAlreadyWon', {
+                        name: person.name,
+                        prize: (person.prizeName || []).join('、'),
+                    })
+                    continue
+                }
+            }
+            acceptedList.push(person)
+        }
+        if (acceptedList.length !== designatedList.length) {
+            item.designatedList = acceptedList
+            toast.warning(message)
+        }
+    }
 
     function selectPrize(item: IPrizeConfig) {
         selectedPrize.value = item
@@ -129,6 +204,8 @@ export function usePrizeConfig() {
         addPrize,
         resetDefault,
         delAll,
+        isDesignatedDisabled,
+        handleDesignatedChange,
         delItem,
         prizeList,
         currentPrize,

@@ -4,7 +4,7 @@ import * as TWEEN from '@tweenjs/tween.js'
 import { cloneDeep, shuffle } from 'lodash-es'
 import { storeToRefs } from 'pinia'
 import { AmbientLight, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, TextureLoader, WebGLRenderer } from 'three'
-import { nextTick, onMounted, onUnmounted, ref, unref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, unref } from 'vue'
 import { useToast } from 'vue-toast-notification'
 import dongSound from '@/assets/audio/end.mp3'
 import enterAudio from '@/assets/audio/enter.wav'
@@ -46,6 +46,8 @@ export function useViewModel() {
     const currentStatus = ref<LotteryStatus>(LotteryStatus.init) // 0为初始状态， 1为抽奖准备状态，2为抽奖中状态，3为抽奖结束状态
     const tableData = ref<any[]>([])
     const luckyTargets = ref<any[]>([])
+    // 中奖弹框列数：每 10 人占一列（1-10 单列，11-20 双列……），最多 5 列
+    const luckyTargetsColumns = computed(() => Math.min(5, Math.max(1, Math.ceil(luckyTargets.value.length / 10))))
     // 本次抽奖人数，每次开始抽奖时按「当前批次剩余人数」（未分批时为该奖项剩余人数）计算
     const luckyCount = ref(0)
     const personPool = ref<IPersonConfig[]>([])
@@ -464,8 +466,6 @@ export function useViewModel() {
             return
         }
         DROP_SPEED = 180
-        // personPool.value = currentPrize.value.isAll ? notThisPrizePersonList.value : notPersonList.value
-        personPool.value = currentPrize.value.isAll ? [...notThisPrizePersonList.value] : [...notPersonList.value]
         // 已中该奖人员
         const luckyPersonList = unref(allPersonList).filter(item => item.prizeId.includes(currentPrize.value.id))
         const luckyPersonListIds = luckyPersonList.map(item => item.id)
@@ -473,6 +473,26 @@ export function useViewModel() {
         const designatedList = currentPrize.value.designatedList || []
         // 还没中这个奖的内定人员
         const designatedPersonList = designatedList.filter(item => !luckyPersonListIds.includes(item.id))
+        // 本奖项内定的人员要保留在抽奖池中（抽取时会被优先选中），即使他同时被别的奖项内定
+        const currentDesignatedIds = new Set<string>(designatedPersonList.map((person: IPersonConfig) => String(person.id)))
+        // 其它奖项已内定的人员不参与本次抽取，避免被别的奖项先抽走
+        const otherDesignatedIds = new Set<string>()
+        for (const prize of prizeConfig.getPrizeConfig) {
+            if (prize.id === currentPrize.value.id || prize.isUsed) {
+                // 已抽完的奖项不再占用内定名额
+                continue
+            }
+            for (const person of prize.designatedList || []) {
+                const personId = String(person.id)
+                if (!currentDesignatedIds.has(personId)) {
+                    otherDesignatedIds.add(personId)
+                }
+            }
+        }
+        personPool.value = currentPrize.value.isAll ? [...notThisPrizePersonList.value] : [...notPersonList.value]
+        if (otherDesignatedIds.size > 0) {
+            personPool.value = personPool.value.filter(person => !otherDesignatedIds.has(String(person.id)))
+        }
         // 验证抽奖人数是否还够
         if (personPool.value.length < currentPrize.value.count - currentPrize.value.isUsedCount) {
             toast.open({
@@ -789,6 +809,7 @@ export function useViewModel() {
         visible,
         title,
         luckyTargets,
+        luckyTargetsColumns,
         handleClose,
     }
 }

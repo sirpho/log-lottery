@@ -14,7 +14,7 @@ import { useViewModel } from './useViewModel'
 import 'vue-toast-notification/dist/theme-sugar.css'
 
 const viewModel = useViewModel()
-const { setDefaultPersonList, visible, title, luckyTargets, handleClose, tableData, currentStatus, showCount, countText, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal } = viewModel
+const { setDefaultPersonList, visible, title, luckyTargets, luckyTargetsColumns, handleClose, tableData, currentStatus, showCount, countText, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal } = viewModel
 const globalConfig = useStore().globalConfig
 
 const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } = storeToRefs(globalConfig)
@@ -70,8 +70,18 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } 
             </span>
           </p>
         </DialogTitle>
-        <div class="winner-list flex-1 min-h-0 overflow-y-auto" style="background: #FFFCF5; border-radius: 8px;color: #333333; margin-top: 12px">
-          <DialogDescription v-for="item in luckyTargets" :key="item.uid" class="py-4 flex items-center justify-center">
+        <!-- 列数按人数自动分列：每 10 人一列，最多 5 列 -->
+        <div
+          class="winner-list flex-1 min-h-0 overflow-y-auto grid gap-x-4"
+          :style="{
+            background: '#FFFCF5',
+            borderRadius: '8px',
+            color: '#333333',
+            marginTop: '12px',
+            gridTemplateColumns: `repeat(${luckyTargetsColumns}, minmax(0, 1fr))`,
+          }"
+        >
+          <DialogDescription v-for="item in luckyTargets" :key="item.uid" class="px-2 py-4 flex items-center justify-center text-center break-words">
             {{ item.uid }} {{ item.name }}
           </DialogDescription>
         </div>
