@@ -26,6 +26,7 @@ export const errorEn = {
     designatedConflict: '"{name}" is already designated for "{prize}", which cannot be won twice',
     designatedAlreadyWon: '"{name}" has already won "{prize}" and cannot be designated again',
     designatedDuplicate: 'Duplicate designated person has been removed',
+    cancelPrizeUsed: 'Unchecked "drawn": {count} winner record(s) of this prize have been cleared',
 }
 
 export const errorZhCn = {
@@ -56,6 +57,7 @@ export const errorZhCn = {
     designatedConflict: '「{name}」已内定为「{prize}」，该奖项不可重复中奖，同一人不能重复内定',
     designatedAlreadyWon: '「{name}」已获得「{prize}」，不能再内定',
     designatedDuplicate: '已移除重复的内定人员',
+    cancelPrizeUsed: '已取消「已抽取」，同时清空该奖项的 {count} 条中奖记录',
 }
 
 export const error = {

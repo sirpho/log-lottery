@@ -128,6 +128,51 @@ export const usePersonConfig = defineStore('person', () => {
             usePrizeConfig().syncUsedCountByWinners(prizeIds, toRaw(personConfig.value.allPersonList))
         }
     }
+    // 撤销某个奖项的全部中奖记录（奖品配置里取消该奖项的「已抽取」时调用）
+    // 一个人可能中过多个奖项（全员参与的奖项允许重复中奖），这里只移除该奖项对应的那一条记录，
+    // 记录全部清空后才把 isWin 置回 false
+    // @returns 受影响（被撤销中奖）的人数
+    function removePrizeWinners(prizeId: number | string) {
+        if (prizeId === undefined || prizeId === null) {
+            return 0
+        }
+        const targetId = String(prizeId)
+        let affectedCount = 0
+
+        for (const person of personConfig.value.allPersonList) {
+            const personPrizeId = person.prizeId || []
+            let index = personPrizeId.findIndex(id => String(id) === targetId)
+            if (index === -1) {
+                continue
+            }
+            // prizeId / prizeName / prizeTime 是并行数组，按同一位置同步移除
+            while (index !== -1) {
+                personPrizeId.splice(index, 1)
+                person.prizeName?.splice(index, 1)
+                person.prizeTime?.splice(index, 1)
+                index = personPrizeId.findIndex(id => String(id) === targetId)
+            }
+            person.isWin = personPrizeId.length > 0
+            affectedCount++
+            personDb.updateData('allPersonList', toRaw(person))
+            if (person.isWin) {
+                // 还有其它中奖记录，同步更新已中奖名单
+                personDb.updateData('alreadyPersonList', toRaw(person))
+            }
+            else {
+                personDb.deleteData('alreadyPersonList', person)
+            }
+        }
+
+        if (affectedCount === 0) {
+            return 0
+        }
+        // 已中奖名单里只保留仍有中奖记录的人员
+        personConfig.value.alreadyPersonList = personConfig.value.alreadyPersonList
+            .filter(item => (item.prizeId || []).length > 0)
+
+        return affectedCount
+    }
     // 删除指定人员
     function deletePerson(person: IPersonConfig) {
         if (person.id !== undefined || person.id != null) {
@@ -205,6 +250,7 @@ export const usePersonConfig = defineStore('person', () => {
         addOnePerson,
         addAlreadyPersonList,
         moveAlreadyToNot,
+        removePrizeWinners,
         deletePerson,
         deleteAllPerson,
         resetPerson,

@@ -13,6 +13,7 @@ export function usePrizeConfig() {
         name: 'imgStore',
     })
     const prizeConfig = useStore().prizeConfig
+    const personConfig = useStore().personConfig
     const globalConfig = useStore().globalConfig
     const getAllPersonList = useStore().personConfig.getAllPersonList
     const { getPrizeConfig: localPrizeList, getCurrentPrize: currentPrize } = storeToRefs(prizeConfig)
@@ -119,9 +120,21 @@ export function usePrizeConfig() {
     }
 
     function changePrizeStatus(item: IPrizeConfig) {
-        item.isUsed ? item.isUsedCount = 0 : item.isUsedCount = item.count
+        // 取消「已抽取」：同时撤销该奖项的中奖记录，否则中奖名单、抽奖池里会残留这批人
+        if (item.isUsed) {
+            const affectedCount = personConfig.removePrizeWinners(item.id)
+            item.isUsed = false
+            item.isUsedCount = 0
+            item.separateCount.countList = []
+            if (affectedCount > 0) {
+                toast.info(i18n.global.t('error.cancelPrizeUsed', { count: affectedCount }))
+            }
+
+            return
+        }
+        item.isUsedCount = item.count
         item.separateCount.countList = []
-        item.isUsed = !item.isUsed
+        item.isUsed = true
     }
 
     function changePrizePerson(item: IPrizeConfig) {
