@@ -4,12 +4,12 @@
 
 项目已内置全部静态资源，运行期**不产生任何外网请求**：
 
-| 资源 | 位置 |
-| --- | --- |
-| 首页背景 / 四角边框 / 顶部 logo / 卡片纹理 | `src/assets/images/`（随构建打包） |
-| 默认奖品图、默认头像 | `public/media/`（固定路径，避免重建后哈希变化导致已保存数据失效） |
-| 默认背景音乐 | `public/media/*.mp3` |
-| 人员导入 Excel 模板 | `src/assets/templates/roster-template.xlsx`（构建时作为资源输出，导入与「下载模板」均读取本地文件） |
+| 资源                           | 位置                                                                      |
+|------------------------------|-------------------------------------------------------------------------|
+| 首页背景 / 新春主题切图（中奖弹窗底图、抽奖按钮、关闭按钮） | `src/assets/images/`（随构建打包）                                             |
+| 默认奖品图、默认头像                   | `public/media/`（固定路径，避免重建后哈希变化导致已保存数据失效）                                |
+| 默认背景音乐                       | `public/media/*.mp3`                                                    |
+| 人员导入 Excel 模板                | `src/assets/templates/roster-template.xlsx`（构建时作为资源输出，导入与「下载模板」均读取本地文件） |
 
 构建镜像（在可联网的构建机上执行）：
 
@@ -25,7 +25,8 @@ docker run -d --name lottery -p 80:80 --restart always log-lottery:latest
 
 访问 `http://<内网IP>/` 会自动跳转到 `/log-lottery/`。
 
-若内网机器无法联网拉取镜像，可在构建机执行 `docker save log-lottery:latest -o lottery.tar`，拷贝到内网机器后 `docker load -i lottery.tar`。
+若内网机器无法联网拉取镜像，可在构建机执行 `docker save log-lottery:latest -o lottery.tar`，拷贝到内网机器后
+`docker load -i lottery.tar`。
 
 ### 使用提示
 
@@ -60,9 +61,41 @@ unzip /usr/share/nginx/html/10.254.9.208/lottery/dist.zip
 
 ```
 
-
-
 ## 发布docker
+
+### 一键打包部署包
+
+```bash
+pnpm docker:pack            # 构建前端 + 生成 release/log-lottery-docker.zip
+pnpm docker:pack:fast       # 跳过构建，用现有 dist 重新打包
+```
+
+也可以直接执行脚本（Windows 用 Git Bash）：
+
+```bash
+bash scripts/build-docker-package.sh
+```
+
+产物 `release/log-lottery-docker.zip` 解压后是：
+
+```
+log-lottery/
+  dist/          前端静态文件
+  Dockerfile     仅 nginx，服务器无需 Node
+  nginx.conf
+  README.txt
+```
+
+拿到服务器上：
+
+```bash
+unzip log-lottery-docker.zip && cd log-lottery
+docker build -t log-lottery:2.0 .
+docker run -d --name log-lottery -p 8080:80 --restart=always log-lottery:2.0
+# 访问 http://<服务器IP>:8080/log-lottery/
+```
+
+### 从源码构建镜像（需联网）
 
 > 现在 Dockerfile 直接从源码构建镜像，无需先上传 dist 目录。
 
