@@ -1,8 +1,8 @@
 <script setup lang='ts'>
-import { toRefs } from 'vue'
+import type { CSSProperties } from 'vue'
+import { computed, toRefs } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import logoSrc from '@/assets/images/logo.png'
 
 const props = defineProps<Props>()
 
@@ -19,35 +19,32 @@ interface Props {
 
 const router = useRouter()
 const { tableData, setDefaultPersonList } = toRefs(props)
-// const isTextColor = computed(() => {
-//     return rgbToHex(textColor.value) !== '#00000000'
-// })
-// const titleStyle = computed(() => {
-//     const style: CSSProperties = {
-//         fontSize: `${textSize.value * 1.5}px`,
-//     }
-//     if (!titleFontSyncGlobal.value) {
-//         style.fontFamily = titleFont.value
-//     }
-//     if (isTextColor.value) {
-//         style.color = textColor.value
-//     }
-//
-//     return style
-// })
 const { t } = useI18n()
+
+// 是否配置了自定义标题颜色（默认 #00000000 视为未配置）
+const isCustomColor = computed(() => {
+    const color = (props.textColor || '').toLowerCase().replace(/\s/g, '')
+    return !!color && color !== '#00000000' && color !== 'rgba(0,0,0,0)' && color !== 'transparent'
+})
+
+const titleStyle = computed(() => {
+    const style: CSSProperties = {}
+    if (isCustomColor.value) {
+        style.color = props.textColor
+    }
+    if (!props.titleFontSyncGlobal && props.titleFont) {
+        style.fontFamily = props.titleFont
+    }
+    return style
+})
 </script>
 
 <template>
-  <div class="absolute z-10 flex flex-col items-center justify-center -translate-x-1/2 left-1/2">
-    <img class="logo1" :src="logoSrc" width="450" height="70" alt="">
-    <!--    <h2 -->
-    <!--      class="pt-12 m-0 mb-12 tracking-wide text-center leading-12" -->
-    <!--      :class="{ 'animate-pulse bg-linear-to-r from-primary via-secondary to-accent bg-clip-text text-transparent': !isTextColor }" -->
-    <!--      :style="titleStyle" -->
-    <!--    > -->
-    <!--      {{ topTitle }} -->
-    <!--    </h2> -->
+  <div class="title-layer">
+    <h1 v-if="isInitialDone" class="lottery-title" :style="titleStyle">
+      {{ topTitle }}
+    </h1>
+
     <div v-if="isInitialDone" class="flex gap-3">
       <button
         v-if="tableData.length <= 0" class="cursor-pointer btn btn-outline btn-secondary btn-lg"
@@ -71,51 +68,45 @@ const { t } = useI18n()
 </template>
 
 <style scoped lang="scss">
-.logo1 {
-  margin-top: 90px;
-  width: 450px;
-  height: 70px;
-}
-.header-title {
-    -webkit-animation: tracking-in-expand-fwd 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) both;
-    animation: tracking-in-expand-fwd 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) both;
-}
+.title-layer {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
 
-@-webkit-keyframes tracking-in-expand-fwd {
-    0% {
-        letter-spacing: -0.5em;
-        -webkit-transform: translateZ(-700px);
-        transform: translateZ(-700px);
-        opacity: 0;
-    }
-
-    40% {
-        opacity: 0.6;
-    }
-
-    100% {
-        -webkit-transform: translateZ(0);
-        transform: translateZ(0);
-        opacity: 1;
-    }
+  > * {
+    pointer-events: auto;
+  }
 }
 
-@keyframes tracking-in-expand-fwd {
-    0% {
-        letter-spacing: -0.5em;
-        -webkit-transform: translateZ(-700px);
-        transform: translateZ(-700px);
-        opacity: 0;
-    }
+.lottery-title {
+  margin: clamp(72px, 14.5vh, 140px) 0 0;
+  font-size: clamp(30px, 3.35vw, 48px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  color: #212334;
+  text-align: center;
+  white-space: nowrap;
+  animation: title-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
-    40% {
-        opacity: 0.6;
-    }
+@keyframes title-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+    letter-spacing: 10px;
+  }
 
-    100% {
-        -webkit-transform: translateZ(0);
-        transform: translateZ(0);
-        opacity: 1;
-    }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 2px;
+  }
 }
 </style>

@@ -1,7 +1,9 @@
 <script setup lang='ts'>
 import type { IPrizeConfig } from '@/types/storeType'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import defaultPrizeImage from '@/assets/images/龙.png'
+import useStore from '@/store'
 import { useGsap } from './useGsap'
 
 const props = defineProps<{
@@ -17,6 +19,9 @@ const scrollContainerRef = ref<any>(null)
 const ulContainerRef = ref<any>(null)
 const isScroll = ref(false)
 const liRefs = ref([])
+
+const { t } = useI18n()
+const prizeConfig = useStore().prizeConfig
 
 const {
     showUpButton,
@@ -47,15 +52,51 @@ function getIsScroll() {
     }
     else {
         isScroll.value = false
-        scrollContainerRef.value.style.height = `${ulHeight}px`
+        if (scrollContainerRef.value) {
+            scrollContainerRef.value.style.height = `${ulHeight}px`
+        }
     }
 }
 
-watch ([prizeShow, () => props.temporaryPrizeShow], (val) => {
+// 徽标文案：已抽满 -> 已满；当前奖项 -> 当前；其余 -> 待抽
+function getBadge(item: IPrizeConfig) {
+    if (item.isUsed || item.isUsedCount >= item.count) {
+        return { type: 'full', text: t('data.prizeFull') }
+    }
+    if (props.currentPrize?.id === item.id) {
+        return { type: 'current', text: t('data.prizeCurrent') }
+    }
+    return { type: 'waiting', text: t('data.prizeWaiting') }
+}
+
+// 进度百分比
+function getPercent(item: IPrizeConfig) {
+    if (!item.count) {
+        return 0
+    }
+    return Math.min(100, Math.round((item.isUsedCount / item.count) * 100))
+}
+
+const isCurrent = (item: IPrizeConfig) => props.currentPrize?.id === item.id
+
+// 点击切换当前抽取奖项（已抽满的奖项不可切换）
+function handleSelectPrize(item: IPrizeConfig) {
+    if (item.isUsed || item.isUsedCount >= item.count) {
+        return
+    }
+    if (isCurrent(item)) {
+        return
+    }
+    prizeConfig.setCurrentPrize(item)
+}
+
+const totalCount = computed(() => props.localPrizeList.filter(item => item.isShow).length)
+
+watch([prizeShow, () => props.temporaryPrizeShow, totalCount], (val) => {
     if (!val[0]) {
         return
     }
-    setTimeout (() => {
+    setTimeout(() => {
         getIsScroll()
     }, 0)
 }, { immediate: true })
@@ -63,62 +104,53 @@ watch ([prizeShow, () => props.temporaryPrizeShow], (val) => {
 
 <template>
   <transition name="prize-list" class="h-full" :appear="true">
-    <div v-show="prizeShow && !isMobile && !temporaryPrizeShow" class="flex items-center h-full relative ">
-      <div v-if="isScroll" class="w-full h-16 flex justify-center scroll-button scroll-button-up absolute top-0 z-50">
-        <SvgIcon v-show="showUpButton" name="chevron-up" size="64px" class="text-gray-200/80 cursor-pointer" @click="handleScroll(-150)" />
-      </div>
-      <div ref="scrollContainerRef" :class="isScroll ? (showDownButton ? 'scroll-container' : 'scroll-container-end') : 'no-scroll'"
-           style="background: rgba(98,116,142,0.2);"
-           class="h-full no-before overflow-y-auto overflow-x-hidden  scroll-smooth hide-scrollbar z-20 rounded-xl">
-        <ul ref="ulContainerRef" class="flex flex-col gap-1 p-2">
-          <li
-            v-for="item in localPrizeList"
-            ref="liRefs" :key="item.id"
-            :class="currentPrize.id === item.id ? 'current-prize' : ''"
-            style="color: #333333"
-          >
-            <div
-              v-if="item.isShow"
-              class="content relative flex flex-row items-center justify-between w-64 h-20 px-3 gap-6 shadow-xl card bg-base-10"
-              :class="item.isUsed ? '' : 'bg-[#ffffff]'"
+    <div v-show="prizeShow && !isMobile && !temporaryPrizeShow" class="prize-panel-wrap">
+      <div class="prize-panel">
+        <!-- 顶部滚动按钮 -->
+        <div v-if="isScroll" class="prize-scroll-btn prize-scroll-btn--up">
+          <button v-show="showUpButton" class="prize-round-btn" type="button" @click="handleScroll(-150)">
+            <SvgIcon name="chevron-up" size="18px" />
+          </button>
+        </div>
+
+        <div ref="scrollContainerRef" class="prize-scroll">
+          <ul ref="ulContainerRef" class="prize-ul">
+            <li
+              v-for="item in localPrizeList"
+              v-show="item.isShow"
+              ref="liRefs"
+              :key="item.id"
+              class="prize-item"
+              :class="{ 'is-current': isCurrent(item), 'is-used': item.isUsed || item.isUsedCount >= item.count }"
+              @click="handleSelectPrize(item)"
             >
-              <div
-                v-if="item.isUsed"
-                class="absolute z-50 w-full left-0 h-full item-mask rounded-xl"
-                style="background: rgba(255, 255, 255, 0.4)"
-              />
-              <figure class="w-10 h-10 rounded-xl">
+              <figure class="prize-thumb">
                 <ImageSync v-if="item.picture.url" :img-item="item.picture" />
-                <img
-                  v-else :src="defaultPrizeImage" alt="Prize"
-                  class="object-cover h-full rounded-xl"
-                >
+                <img v-else :src="defaultPrizeImage" alt="Prize">
               </figure>
-              <div class="items-center p-0 card-body">
-                <div class="tooltip tooltip-left w-full pl-1" :data-tip="item.name">
-                  <h2
-                    class="w-24 p-0 m-0 overflow-hidden card-title whitespace-nowrap text-ellipsis"
-                  >
-                    {{ item.name }}
-                  </h2>
+
+              <div class="prize-info">
+                <div class="prize-head">
+                  <span class="prize-name" :title="item.name">{{ item.name }}</span>
+                  <span class="prize-badge" :class="`prize-badge--${getBadge(item).type}`">
+                    {{ getBadge(item).text }}
+                  </span>
                 </div>
-                <p class="absolute z-40 p-0 m-0 text-gray-300/80 mt-9">
-                  {{ item.isUsedCount }}/{{
-                    item.count }}
-                </p>
-                <progress
-                  class="w-full h-6 progress bg-[#F3F3F3] progress-primary" :value="item.isUsedCount"
-                  :max="item.count"
-                  style="color: #FFE2E2"
-                />
+                <div class="prize-progress">
+                  <div class="prize-progress__fill" :style="{ width: `${getPercent(item)}%` }" />
+                  <span class="prize-progress__text">{{ item.isUsedCount }}/{{ item.count }}</span>
+                </div>
               </div>
-            </div>
-          </li>
-        </ul>
-        <div v-if="isScroll" class="h-24" />
-      </div>
-      <div v-if="isScroll" class="w-full h-16 flex justify-center scroll-button scroll-button-down absolute bottom-0 z-50">
-        <SvgIcon v-show="showDownButton" name="chevron-down" size="64px" class="text-gray-200/80 cursor-pointer" @click="handleScroll(150)" />
+            </li>
+          </ul>
+        </div>
+
+        <!-- 底部滚动按钮 -->
+        <div v-if="isScroll" class="prize-scroll-btn prize-scroll-btn--down">
+          <button v-show="showDownButton" class="prize-round-btn" type="button" @click="handleScroll(150)">
+            <SvgIcon name="chevron-down" size="18px" />
+          </button>
+        </div>
       </div>
     </div>
   </transition>

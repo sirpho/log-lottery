@@ -13,37 +13,58 @@ const prizeShow = defineModel('prizeShow', {
 
 <template>
   <transition name="prize-operate" :appear="true">
-    <div>
-      <div v-show="prizeShow" class="tooltip tooltip-right flex flex-col gap-3" :data-tip="t('tooltip.prizeList')">
+    <div class="prize-ops">
+      <template v-if="prizeShow">
         <div class="tooltip tooltip-right" :data-tip="t('tooltip.prizeList')">
-          <div
-            class="flex items-center w-6 h-8 rounded-r-lg cursor-pointer prize-option bg-slate-500/50"
-            @click="prizeShow = !prizeShow"
-          >
-            <svg-icon name="arrow_left" class="w-full h-full" />
-          </div>
+          <button class="prize-op-btn" type="button" @click="prizeShow = !prizeShow">
+            <SvgIcon name="arrow_left" size="16px" />
+          </button>
         </div>
         <div class="tooltip tooltip-right" :data-tip="t('tooltip.addActivity')">
-          <div
-            class="flex items-center w-6 h-8 rounded-r-lg cursor-pointer prize-option bg-slate-500/50"
-            @click="addTemporaryPrize"
-          >
-            <svg-icon name="add" class="w-full h-full" />
-          </div>
+          <button class="prize-op-btn" type="button" @click="addTemporaryPrize">
+            <SvgIcon name="add" size="16px" />
+          </button>
         </div>
-      </div>
-      <div v-show="!prizeShow" class="tooltip tooltip-right" :data-tip="t('tooltip.prizeList')">
-        <div
-          class="flex items-center w-6 h-8 rounded-r-lg cursor-pointer prize-option bg-slate-500/50"
-          @click="prizeShow = !prizeShow"
-        >
-          <svg-icon name="arrow_right" class="w-full h-full" />
-        </div>
+      </template>
+      <div v-else class="tooltip tooltip-right" :data-tip="t('tooltip.prizeList')">
+        <button class="prize-op-btn" type="button" @click="prizeShow = !prizeShow">
+          <SvgIcon name="arrow_right" size="16px" />
+        </button>
       </div>
     </div>
   </transition>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+.prize-ops {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 10px;
+}
 
+.prize-op-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #8A5A2B;
+  background: linear-gradient(180deg, #FFFEF8, #FBF2E0);
+  border: 1px solid #D9AE6A;
+  box-shadow: 0 2px 8px rgba(150, 90, 30, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    transform: scale(1.1);
+    color: #B00810;
+    box-shadow: 0 4px 12px rgba(150, 90, 30, 0.28);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
 </style>

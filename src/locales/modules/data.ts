@@ -15,6 +15,11 @@ export const dataEn = {
     defaultTitle: 'The Prelude to the Six Ministries of the Ming Dynasty Cabinet',
     xlsxName: 'personListTemplate-en.xlsx',
     readmeName: 'readme-en.md',
+    luckyPrize: 'Lucky Prize',
+    prizeFull: 'Full',
+    prizeWaiting: 'Waiting',
+    prizeCurrent: 'Current',
+    winnerUnit: 'winners',
 }
 
 export const dataZhCn = {
@@ -34,6 +39,11 @@ export const dataZhCn = {
     defaultTitle: '大明内阁六部御前奏对',
     xlsxName: '人口登记表-zhCn.xlsx',
     readmeName: 'readme-zhCn.md',
+    luckyPrize: '幸运奖',
+    prizeFull: '已满',
+    prizeWaiting: '待抽',
+    prizeCurrent: '当前',
+    winnerUnit: '人',
 }
 
 export const data = {

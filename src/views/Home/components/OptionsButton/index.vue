@@ -1,5 +1,7 @@
 <script setup lang='ts'>
 import { toRefs } from 'vue'
+import btnCream from '@/assets/images/lottery/btn-cream.png'
+import btnRed from '@/assets/images/lottery/btn-red.png'
 import { LotteryStatus } from '@/views/Home/type'
 
 interface Props {
@@ -17,53 +19,51 @@ const { currentStatus, startLottery, stopLottery, continueLottery, quitLottery }
 
 <template>
   <div id="menu">
-    <div v-if="currentStatus === LotteryStatus.ready" class="start">
-      <button class="btn-stars" @click="startLottery">
-        <strong>开始抽奖</strong>
-        <div id="container-stars">
-          <div id="stars" />
-        </div>
-
-        <div id="glow">
-          <div class="circle" />
-          <div class="circle" />
-        </div>
-      </button>
-    </div>
-
-    <button v-if="currentStatus === LotteryStatus.running" class="btn-neon btn glass btn-lg" @click="stopLottery">
-      抽取幸运儿@_@
-    </button>
-
-    <div v-if="currentStatus === LotteryStatus.end" class="flex justify-center gap-6 enStop">
-      <div class="start">
-        <button class="btn-stars" @click="continueLottery">
-          <strong>继续</strong>
-          <div id="container-stars">
-            <div id="stars" />
-          </div>
-
-          <div id="glow">
-            <div class="circle" />
-            <div class="circle" />
-          </div>
+    <transition name="lottery-btn" mode="out-in">
+      <!-- 待抽奖：开始抽奖 -->
+      <div v-if="currentStatus === LotteryStatus.ready" key="ready" class="lottery-btn-group">
+        <button
+          class="lottery-btn lottery-btn--primary"
+          type="button"
+          :style="{ backgroundImage: `url(${btnRed})` }"
+          @click="startLottery"
+        >
+          <span class="lottery-btn__text">开始抽奖</span>
         </button>
       </div>
 
-      <div class="start">
-        <button class="btn-stars btn-cancel" @click="quitLottery">
-          <strong>取消</strong>
-          <div id="container-stars">
-            <div id="stars" />
-          </div>
-
-          <div id="glow">
-            <div class="circle" />
-            <div class="circle" />
-          </div>
+      <!-- 抽奖中：点击停止 -->
+      <div v-else-if="currentStatus === LotteryStatus.running" key="running" class="lottery-btn-group">
+        <button
+          class="lottery-btn lottery-btn--ghost is-running"
+          type="button"
+          :style="{ backgroundImage: `url(${btnCream})` }"
+          @click="stopLottery"
+        >
+          <span class="lottery-btn__text">抽取幸运儿</span>
         </button>
       </div>
-    </div>
+
+      <!-- 抽奖结束：继续 / 取消 -->
+      <div v-else-if="currentStatus === LotteryStatus.end" key="end" class="lottery-btn-group">
+        <button
+          class="lottery-btn lottery-btn--primary"
+          type="button"
+          :style="{ backgroundImage: `url(${btnRed})` }"
+          @click="continueLottery"
+        >
+          <span class="lottery-btn__text">继续</span>
+        </button>
+        <button
+          class="lottery-btn lottery-btn--ghost"
+          type="button"
+          :style="{ backgroundImage: `url(${btnCream})` }"
+          @click="quitLottery"
+        >
+          <span class="lottery-btn__text">取消</span>
+        </button>
+      </div>
+    </transition>
   </div>
 </template>
 

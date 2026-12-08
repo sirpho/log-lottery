@@ -1,319 +1,111 @@
 #menu {
     position: absolute;
     z-index: 100;
-    width: 100%;
-    bottom: 50px;
-    text-align: center;
-    margin: 0 auto;
-    font-size: 32px;
+    left: 0;
+    right: 0;
+    bottom: clamp(88px, 14vh, 150px);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
 
-    .start {
-        // 居中
-        display: flex;
-        justify-content: center;
-    }
+.lottery-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    pointer-events: auto;
+}
 
-    .btn-stars {
-        cursor: pointer;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 13rem;
-        overflow: hidden;
-        height: 3rem;
-        background-size: 300% 300%;
-        backdrop-filter: blur(1rem);
-        border-radius: 5rem;
-        transition: 0.5s;
-        border: double 1px transparent;
-        background-image: linear-gradient(137.48deg, #B7010D 10%, #ba000d 45%, #b9000e 67%, #cd030b 87%);
-        background-origin: border-box;
-        background-clip: content-box, border-box;
-        -webkit-animation: pulsate-fwd 1.2s ease-in-out infinite both;
-        animation: pulsate-fwd 1.2s ease-in-out infinite both;
+.lottery-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 320px;
+    height: 116px;
+    padding: 0 0 15px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    filter: drop-shadow(0 8px 18px rgba(150, 20, 20, 0.28));
 
-        &:hover #container-stars {
-            z-index: 1;
-            background-color: #ff0914;
-        }
-
-        &:hover {
-            transform: scale(1.1)
-        }
-
-        &:active {
-            border: double 4px #B7010D;
-            background-origin: border-box;
-            background-clip: content-box, border-box;
-            animation: none;
-        }
-
-        &:active .circle {
-            background: #ff0914;
-        }
-
-        strong {
-            z-index: 2;
-            font-family: 'Avalors Personal Use';
-            font-size: 12px;
-            letter-spacing: 5px;
-            color: #FFFFFF;
-            text-shadow: 0 0 4px white;
-        }
-
-        #container-stars {
-            position: absolute;
-            z-index: -1;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            transition: 0.5s;
-            backdrop-filter: blur(1rem);
-            border-radius: 5rem;
-
-            #stars {
-                position: relative;
-                background: transparent;
-                width: 200rem;
-                height: 200rem;
-
-                &::after {
-                    content: "";
-                    position: absolute;
-                    top: -10rem;
-                    left: -100rem;
-                    width: 100%;
-                    height: 100%;
-                    animation: animStarRotate 90s linear infinite;
-                }
-
-                &::after {
-                    background-image: radial-gradient(#ffffff 1px, transparent 1%);
-                    background-size: 50px 50px;
-                }
-
-                &::before {
-                    content: "";
-                    position: absolute;
-                    top: 0;
-                    left: -50%;
-                    width: 170%;
-                    height: 500%;
-                    animation: animStar 60s linear infinite;
-                }
-
-                &::before {
-                    background-image: radial-gradient(#ffffff 1px, transparent 1%);
-                    background-size: 50px 50px;
-                    opacity: 0.5;
-                }
-            }
-
-
-        }
-
-        #glow {
-            position: absolute;
-            display: flex;
-            width: 12rem;
-
-            .circle {
-                width: 100%;
-                height: 30px;
-                filter: blur(2rem);
-                animation: pulse_3011 4s infinite;
-                z-index: -1;
-
-                &:nth-of-type(1) {
-                    background: rgba(254, 83, 186, 0.636);
-                }
-
-                &:nth-of-type(2) {
-                    background: rgba(142, 81, 234, 0.704);
-                }
-            }
-        }
-    }
-
-    .btn-neon {
-        --glow-color: #B7010D;
-        --glow-spread-color: #FFD5D5;
-        --btn-color: #FFD5D5;
-        -webkit-animation: pulsate-fwd 0.9s ease-in-out infinite both;
-        animation: pulsate-fwd 0.9s ease-in-out infinite both;
-        cursor: pointer;
-        border: .25em solid var(--glow-color);
-        padding: 1em 3em;
-        color: var(--glow-color);
-        font-size: 15px;
-        font-weight: bold;
-        background-color: var(--btn-color);
-        border-radius: 1em;
-        outline: none;
-        //box-shadow: 0 0 1em .25em var(--glow-color),
-        //    0 0 4em 1em var(--glow-spread-color),
-        //    inset 0 0 .75em .25em var(--glow-color);
-        text-shadow: 0 0 .5em var(--glow-color);
+    &__text {
         position: relative;
-        transition: all 0.3s;
-        -webkit-animation: swing-in-top-fwd 0.5s cubic-bezier(0.175, 0.885, 0.320, 1.275) both;
-        animation: swing-in-top-fwd 0.5s cubic-bezier(0.175, 0.885, 0.320, 1.275) both;
-
-        &::after {
-            pointer-events: none;
-            content: "";
-            position: absolute;
-            top: 120%;
-            left: 0;
-            height: 100%;
-            width: 100%;
-            background-color: var(--glow-spread-color);
-            filter: blur(2em);
-            opacity: .7;
-            transform: perspective(1.5em) rotateX(35deg) scale(1, .6);
-        }
+        z-index: 2;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        color: #FFFFFF;
+        text-shadow: 0 2px 4px rgba(120, 0, 0, 0.45);
+        white-space: nowrap;
+        transition: color 0.2s ease, text-shadow 0.2s ease;
     }
 
-    .btn-cancel {
-        cursor: pointer;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 13rem;
-        overflow: hidden;
-        height: 3rem;
-        background-size: 300% 300%;
-        backdrop-filter: blur(1rem);
-        border-radius: 5rem;
-        transition: 0.5s;
-        animation: gradient_301 5s ease infinite;
-        border: double 4px transparent;
-        background-image: linear-gradient(#212121, #212121), linear-gradient(137.48deg, #ffdb3b 10%, #FE53BB 45%, #8F51EA 67%, #0044ff 87%);
-        background-origin: border-box;
-        background-clip: content-box, border-box;
-    }
-}
-
-@keyframes animStar {
-    from {
-        transform: translateY(0);
+    &:hover {
+        transform: translateY(-3px) scale(1.02);
+        filter: drop-shadow(0 12px 24px rgba(150, 20, 20, 0.38)) brightness(1.04);
     }
 
-    to {
-        transform: translateY(-135rem);
+    &:active {
+        transform: translateY(0) scale(0.985);
+        filter: drop-shadow(0 4px 10px rgba(150, 20, 20, 0.3)) brightness(0.97);
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgba(255, 214, 128, 0.9);
+        outline-offset: 4px;
+        border-radius: 24px;
+    }
+
+    &--ghost .lottery-btn__text {
+        color: #B00810;
+        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    &--primary {
+        animation: btn-breathe 3.2s ease-in-out infinite;
+    }
+
+    &.is-running .lottery-btn__text {
+        animation: btn-dots 1.4s ease-in-out infinite;
     }
 }
 
-@keyframes animStarRotate {
-    from {
-        transform: rotate(360deg);
-    }
-
-    to {
-        transform: rotate(0);
-    }
-}
-
-@keyframes gradient_301 {
-    0% {
-        background-position: 0% 50%;
+@keyframes btn-breathe {
+    0%,
+    100% {
+        filter: drop-shadow(0 8px 18px rgba(150, 20, 20, 0.28));
     }
 
     50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
+        filter: drop-shadow(0 10px 26px rgba(220, 40, 40, 0.42));
     }
 }
 
-@keyframes pulse_3011 {
-    0% {
-        transform: scale(0.75);
-        box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.7);
-    }
-
-    70% {
-        transform: scale(1);
-        box-shadow: 0 0 0 10px rgba(0, 0, 0, 0);
-    }
-
+@keyframes btn-dots {
+    0%,
     100% {
-        transform: scale(0.75);
-        box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
-    }
-}
-
-// 按钮动画
-@-webkit-keyframes pulsate-fwd {
-    0% {
-        -webkit-transform: scale(1);
-        transform: scale(1);
-    }
-
-    50% {
-        -webkit-transform: scale(1.1);
-        transform: scale(1.1);
-    }
-
-    100% {
-        -webkit-transform: scale(1);
-        transform: scale(1);
-    }
-}
-
-@keyframes pulsate-fwd {
-    0% {
-        -webkit-transform: scale(1);
-        transform: scale(1);
-    }
-
-    50% {
-        -webkit-transform: scale(1.2);
-        transform: scale(1.2);
-    }
-
-    100% {
-        -webkit-transform: scale(1);
-        transform: scale(1);
-    }
-}
-
-@-webkit-keyframes tracking-in-expand-fwd {
-    0% {
-        letter-spacing: -0.5em;
-        -webkit-transform: translateZ(-700px);
-        transform: translateZ(-700px);
-        opacity: 0;
-    }
-
-    40% {
-        opacity: 0.6;
-    }
-
-    100% {
-        -webkit-transform: translateZ(0);
-        transform: translateZ(0);
         opacity: 1;
     }
+
+    50% {
+        opacity: 0.55;
+    }
 }
 
-@keyframes tracking-in-expand-fwd {
-    0% {
-        letter-spacing: -0.5em;
-        -webkit-transform: translateZ(-700px);
-        transform: translateZ(-700px);
-        opacity: 0;
-    }
+.lottery-btn-enter-active,
+.lottery-btn-leave-active {
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
 
-    40% {
-        opacity: 0.6;
-    }
-
-    100% {
-        -webkit-transform: translateZ(0);
-        transform: translateZ(0);
-        opacity: 1;
-    }
+.lottery-btn-enter-from,
+.lottery-btn-leave-to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
 }

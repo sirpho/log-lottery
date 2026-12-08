@@ -25,7 +25,7 @@ const {
 </script>
 
 <template>
-  <div v-if="localPrizeList.length" class="flex h-2/3 items-center overflow-hidden">
+  <div v-if="localPrizeList.length" class="flex h-full items-center overflow-hidden">
     <TemporaryDialog
       ref="temporaryPrizeRef"
       v-model:temporary-prize="temporaryPrize"

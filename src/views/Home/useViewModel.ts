@@ -3,13 +3,12 @@ import type { IPersonConfig } from '@/types/storeType'
 import * as TWEEN from '@tweenjs/tween.js'
 import { cloneDeep, shuffle } from 'lodash-es'
 import { storeToRefs } from 'pinia'
-import { AmbientLight, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, TextureLoader, WebGLRenderer } from 'three'
+import { AmbientLight, CanvasTexture, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderer } from 'three'
 import { computed, nextTick, onMounted, onUnmounted, ref, unref } from 'vue'
 import { useToast } from 'vue-toast-notification'
 import dongSound from '@/assets/audio/end.mp3'
 import enterAudio from '@/assets/audio/enter.wav'
 import worldCupAudio from '@/assets/audio/worldcup.mp3'
-import cardBorderImage from '@/assets/images/card-border.png'
 import { CONFETTI_FIRE_MAX_COUNT } from '@/constant/config'
 import i18n from '@/locales/i18n'
 import useStore from '@/store'
@@ -46,8 +45,9 @@ export function useViewModel() {
     const currentStatus = ref<LotteryStatus>(LotteryStatus.init) // 0为初始状态， 1为抽奖准备状态，2为抽奖中状态，3为抽奖结束状态
     const tableData = ref<any[]>([])
     const luckyTargets = ref<any[]>([])
-    // 中奖弹框列数：每 10 人占一列（1-10 单列，11-20 双列……），最多 5 列
-    const luckyTargetsColumns = computed(() => Math.min(5, Math.max(1, Math.ceil(luckyTargets.value.length / 10))))
+    // 中奖弹框列数：每 5 人占一列（1-5 单列，6-10 双列……），最多 5 列
+    // 弹窗高度固定，单列超过 5 行会溢出，因此按 5 人一列分栏
+    const luckyTargetsColumns = computed(() => Math.min(5, Math.max(1, Math.ceil(luckyTargets.value.length / 5))))
     // 本次抽奖人数，每次开始抽奖时按「当前批次剩余人数」（未分批时为该奖项剩余人数）计算
     const luckyCount = ref(0)
     const personPool = ref<IPersonConfig[]>([])
@@ -59,106 +59,122 @@ export function useViewModel() {
     // 抽奖音乐相关
     const lotteryMusic = ref<HTMLAudioElement | null>(null)
 
-    const CARD_W = 22.50 // 对应540px宽
-    const CARD_H = 7.5 // 对应180px高
-    const GAP = 0.5 // 卡片之间的垂直间距
+    // 卡片尺寸（世界坐标单位），会依据容器实际尺寸在 initThreeJs 中重新计算
+    let CARD_W = 22.50
+    let CARD_H = 7.5
+    let GAP = 0.5 // 卡片之间的垂直间距
 
     // 相机视野范围 (世界坐标系 Y 轴范围)
-    // 相机在 z=14, fov=75°, 视野高度 ≈ 2 * 14 * tan(37.5°) ≈ 21.5
-    // 屏幕可视范围: 顶部约 +10.5 ~ 底部 -10.5，为了留出边缘感，定义掉落边界：
-    const TOP_VISIBLE = 9.8 // 屏幕顶部边界 (稍内收)
+    // 相机在 z=14, fov=75°, 视野高度 ≈ 2 * 14 * tan(37.5°) ≈ 21.47
+    const CAMERA_Z = 14
+    const CAMERA_FOV = 75
+    const VISIBLE_HEIGHT = 2 * CAMERA_Z * Math.tan((CAMERA_FOV * Math.PI / 180) / 2)
+    // 卡片宽高比（设计稿：474 x 68）
+    const CARD_ASPECT = 474 / 68
+    // 卡片宽度占容器宽度的比例（设计稿：474 / 796）
+    const CARD_WIDTH_RATIO = 0.595
+    // 卡片间距占卡片高度的比例（设计稿：16 / 68）
+    const CARD_GAP_RATIO = 0.235
 
-    // 循环复用边界: 卡片位置低于 BOTTOM_LIMIT 时立即移到队列顶部
-    const BOTTOM_LIMIT = -17.0 // 略低于可视底部，保证平滑
-    // 初始队列整体位于屏幕外顶部: 让最低的卡片刚好在 TOP_VISIBLE 上方 + 偏移
-    // 这样初始时没有任何卡片出现在屏幕内，随着下移自然落入视野。
-    let DROP_SPEED = 12 // 单位: 世界单位/秒 (匀速掉落)
+    // 循环复用边界: 卡片完全移出可视区底部时立即移到队列顶部
+    // 取值 = 可视区底部 - 半个卡片高度，这样复用后新底部卡片与可视区底部
+    // 之间正好是一个正常的卡片间距，视觉上是一条无限滚动的长链
+    let BOTTOM_LIMIT = -VISIBLE_HEIGHT / 2 - CARD_H / 2
+    const RUNNING_SPEED = 240 // 抽奖中卡片滚动速度
+    const IDLE_SPEED = 9 // 待抽状态下的缓慢滚动速度
+    let DROP_SPEED = IDLE_SPEED // 单位: 世界单位/秒 (匀速掉落)
     const cardList = ref<any[]>([])
-    const cardBgTexture = ref<any>()
 
     const visible = ref(false)
     const title = ref('')
 
+    /**
+     * 按容器实际尺寸计算卡片的世界坐标尺寸，保证卡片与设计稿比例一致
+     */
+    function computeCardMetrics(width: number, height: number) {
+        const pxPerUnit = height / VISIBLE_HEIGHT
+        const cardPxWidth = width * CARD_WIDTH_RATIO
+        CARD_W = cardPxWidth / pxPerUnit
+        CARD_H = CARD_W / CARD_ASPECT
+        GAP = CARD_H * CARD_GAP_RATIO
+        BOTTOM_LIMIT = -VISIBLE_HEIGHT / 2 - CARD_H / 2
+    }
+
+    function getContainerSize() {
+        const el = containerRef.value
+        return {
+            width: el?.clientWidth || 796,
+            height: el?.clientHeight || 373,
+        }
+    }
+
     function initThreeJs() {
         scene = new Scene()
         scene.background = null // 或者不设置
-        // 纹理加载
-        const textureLoader = new TextureLoader()
-        cardBgTexture.value = textureLoader.load(cardBorderImage)
+
+        const { width, height } = getContainerSize()
+        computeCardMetrics(width, height)
 
         // 透视相机: 视野75，宽高比动态，近平面0.1，远平面2000
-        camera = new PerspectiveCamera(75, 1200 / 550, 0.1, 2000)
-        camera.position.z = 14
+        camera = new PerspectiveCamera(CAMERA_FOV, width / height, 0.1, 2000)
+        camera.position.z = CAMERA_Z
         camera.position.y = 0
 
         renderer = new WebGLRenderer({ antialias: true, alpha: true })
         renderer.setClearColor(0x000000, 0)
-        renderer.setSize(1200, 550)
+        renderer.setSize(width, height)
         renderer.setPixelRatio(window.devicePixelRatio)
         containerRef.value!.appendChild(renderer.domElement)
 
         // 环境光让纹理正常显示
         const ambientLight = new AmbientLight(0xFFFFFF, 1)
         scene.add(ambientLight)
+        window.addEventListener('resize', onWindowResize)
         initCardQueue()
         animateMovement()
         currentStatus.value = LotteryStatus.ready
     }
 
-    // ---------- 创建带数字的卡片 (白底黑字 + 背景图边框) ----------
+    // ---------- 创建卡片（白底 + 左右红色竖条 + 居中文字） ----------
     function createCardWithText(text: string) {
         const geometry = new PlaneGeometry(CARD_W, CARD_H)
-        const aspectRatio = CARD_W / CARD_H
-        const canvasWidth = 800 // 基准宽度
-        const canvasHeight = canvasWidth / aspectRatio // 自动计算高度
+        const canvasWidth = 1000 // 基准宽度，保证高清屏清晰度
+        const canvasHeight = Math.round(canvasWidth / CARD_ASPECT)
 
-        // 创建组合材质：白色背景 + 背景图边框
         const canvas = document.createElement('canvas')
         canvas.width = canvasWidth
         canvas.height = canvasHeight
-        const ctx = canvas.getContext('2d')
+        const ctx = canvas.getContext('2d')!
 
-        // 1. 填充白色背景
-        ctx!.fillStyle = '#FFFFFF'
-        ctx!.fillRect(0, 0, canvas.width, canvas.height)
+        // 1. 白色背景
+        ctx.fillStyle = '#FFFFFF'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-        // 绘制黑色数字
-        ctx!.fillStyle = '#000000'
-        ctx!.font = `bold 32px 'Segoe UI', 'PingFang SC', system-ui`
-        ctx!.textAlign = 'center'
-        ctx!.textBaseline = 'middle'
-        ctx!.fillText(text, canvas.width / 2, canvas.height / 2)
+        // 2. 左右红色竖条
+        const barWidth = Math.max(4, Math.round(canvas.width * 0.0085))
+        ctx.fillStyle = '#BA000D'
+        ctx.fillRect(0, 0, barWidth, canvas.height)
+        ctx.fillRect(canvas.width - barWidth, 0, barWidth, canvas.height)
 
-        // 可选：添加细微的阴影让数字更立体（但不影响可读性）
-        ctx!.shadowBlur = 0
+        // 3. 居中文字
+        const fontSize = Math.round(canvas.height * 0.35)
+        ctx.fillStyle = '#2B2B2B'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.font = `600 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif`
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2 + fontSize * 0.03)
 
-        const numTexture = new CanvasTexture(canvas)
-        numTexture.needsUpdate = true
+        const texture = new CanvasTexture(canvas)
+        texture.needsUpdate = true
+        texture.anisotropy = 4
 
-        // 创建组: 背景图（边框纹理） + 白色底+黑色数字
-        const group = new Group()
-
-        // 背景图材质 (border.png 带透明边框和装饰)
-        const bgMaterial = new MeshBasicMaterial({
-            map: cardBgTexture.value,
-            transparent: true,
+        const material = new MeshBasicMaterial({
+            map: texture,
+            transparent: false,
             side: DoubleSide,
         })
-        const bgPlane = new Mesh(geometry, bgMaterial)
-        group.add(bgPlane)
 
-        // 数字材质 (白色底 + 黑色数字)
-        const numMaterial = new MeshBasicMaterial({
-            map: numTexture,
-            transparent: false, // 不透明，因为白色背景已覆盖
-            side: DoubleSide,
-            depthWrite: false,
-        })
-        const numPlane = new Mesh(geometry, numMaterial)
-        numPlane.position.z = 0.02 // 稍微抬高，显示在背景图上方
-        group.add(numPlane)
-
-        return group
+        return new Mesh(geometry, material)
     }
     const isPaused = ref(false)
     // 是否已展示中中奖人员
@@ -171,12 +187,12 @@ export function useViewModel() {
         const unitHeight = CARD_H + GAP // 7.75
         const totalSpan = unitHeight * (tableData.value.length - 1) // 199 * 7.75 ≈ 1542.25
 
-        // 需求: 整个队列初始时“整体在屏幕外的顶部”，即最低的卡片也高于屏幕可视区顶部
-        // 设定最低卡片 (索引最大) 的 Y 坐标 = TOP_VISIBLE + 1.5 (完全位于屏幕上方不可见)
-        const lowestCardY = TOP_VISIBLE + 2.2 // ≈ 12.0  > 9.8 屏幕外顶部
+        // 初始时直接铺满可视区：最低卡片中心放在可视区底部，首屏不会出现空白
+        // （卡片入场由容器淡入动画承担）
+        const lowestCardY = -VISIBLE_HEIGHT / 2
 
         // 最高卡片 (索引0) 的 Y 坐标 = lowestCardY + totalSpan
-        const highestCardY = lowestCardY + totalSpan // ≈ 12 + 1542 = 1554
+        const highestCardY = lowestCardY + totalSpan
         // 清空现有数组
         cardList.value = []
         objects = []
@@ -317,10 +333,17 @@ export function useViewModel() {
      * @description: 窗口大小改变时重新设置渲染器的大小
      */
     function onWindowResize() {
-        camera.aspect = window.innerWidth / window.innerHeight
+        if (!renderer || !camera || !containerRef.value) {
+            return
+        }
+        const { width, height } = getContainerSize()
+        if (!width || !height) {
+            return
+        }
+        camera.aspect = width / height
         camera.updateProjectionMatrix()
 
-        renderer.setSize(window.innerWidth, window.innerHeight)
+        renderer.setSize(width, height)
         render()
     }
 
@@ -465,7 +488,7 @@ export function useViewModel() {
 
             return
         }
-        DROP_SPEED = 180
+        DROP_SPEED = RUNNING_SPEED
         // 已中该奖人员
         const luckyPersonList = unref(allPersonList).filter(item => item.prizeId.includes(currentPrize.value.id))
         const luckyPersonListIds = luckyPersonList.map(item => item.id)
@@ -580,7 +603,7 @@ export function useViewModel() {
         isShowLuckyTargets.value = false
         isPaused.value = true
 
-        DROP_SPEED = 12
+        DROP_SPEED = IDLE_SPEED
         playWinMusic()
         confettiFire(3, CONFETTI_FIRE_MAX_COUNT)
 
@@ -707,11 +730,13 @@ export function useViewModel() {
                 if ((object as any).material) {
                     if (Array.isArray((object as any).material)) {
                         (object as any).material.forEach((material: Material) => {
+                            (material as any).map?.dispose?.()
                             material.dispose()
                         })
                     }
                     else {
-                        (object as any).material.dispose()
+                        (object as any).material.map?.dispose?.()
+                        ;(object as any).material.dispose()
                     }
                 }
                 if ((object as any).geometry) {
