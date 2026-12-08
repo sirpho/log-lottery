@@ -8,7 +8,7 @@
 
     b. After modification, click 'Upload File' on the same page to upload the modified Excel table.
 
-2. Enter the Prize Configuration to modify your prize information. Try to keep the name short for better display; "All Participants" indicates whether this award will be drawn from all participants (those who have already won can still participate); "Winners" refers to the number of people to be drawn for this award; "Already Won" cannot be edited; "Selected" means this award has been used, unselecting it will reset the award but not the winners; "Image" is the prize image displayed on the home page (you can upload images in the image list); "Left Icon" is used to adjust the order of prizes.
+2. Enter the Prize Configuration to modify your prize information. Try to keep the name short for better display; "FullParticipation" indicates whether this award will be drawn from all participants (those who have already won can still participate); "NumberParticipants" refers to the number of people to be drawn for this award; "Already Won" cannot be edited; "is Done" means this award has been used, and unchecking it opens a confirmation dialog — once confirmed, all winner records of this award are cleared (winners with no other winning record go back to the non-winner list and can join the draw again), and this cannot be undone; "Image" is the prize image displayed on the home page (you can upload images in the image list); "Left Icon" is used to adjust the order of prizes.
 
 Completing the above two steps allows normal use.
 

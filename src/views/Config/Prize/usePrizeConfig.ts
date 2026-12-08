@@ -23,6 +23,21 @@ export function usePrizeConfig() {
 
     const prizeList = ref(cloneDeep(localPrizeList.value))
     const selectedPrize = ref<IPrizeConfig | null>()
+    // 等待二次确认取消「已抽取」的奖项，null 表示当前没有待确认的操作
+    const cancelUsedPrize = ref<IPrizeConfig | null>(null)
+
+    // 该奖项当前的中奖人数：取消「已抽取」会把这些记录一并清空，弹框里提示给用户
+    const cancelUsedWinnerCount = computed(() => {
+        const prize = cancelUsedPrize.value
+        if (!prize) {
+            return 0
+        }
+        const targetId = String(prize.id)
+
+        return personConfig.getAllPersonList.filter(person =>
+            (person.prizeId || []).some(id => String(id) === targetId),
+        ).length
+    })
 
     // 已经被「不可重复中奖且未抽完」的奖项内定的记录：人员 id -> 对应奖项列表
     // 一次算好，避免每个下拉选项都去遍历所有奖项（人员多时选项成千上万）
@@ -120,21 +135,36 @@ export function usePrizeConfig() {
     }
 
     function changePrizeStatus(item: IPrizeConfig) {
-        // 取消「已抽取」：同时撤销该奖项的中奖记录，否则中奖名单、抽奖池里会残留这批人
+        // 取消「已抽取」会清空该奖项的中奖记录且无法恢复，先记下待确认的奖项，由弹框二次确认
         if (item.isUsed) {
-            const affectedCount = personConfig.removePrizeWinners(item.id)
-            item.isUsed = false
-            item.isUsedCount = 0
-            item.separateCount.countList = []
-            if (affectedCount > 0) {
-                toast.info(i18n.global.t('error.cancelPrizeUsed', { count: affectedCount }))
-            }
+            cancelUsedPrize.value = item
 
             return
         }
         item.isUsedCount = item.count
         item.separateCount.countList = []
         item.isUsed = true
+    }
+
+    // 关闭「取消已抽取」确认弹框，不做任何改动（勾选状态保持原样）
+    function closeCancelUsed() {
+        cancelUsedPrize.value = null
+    }
+
+    // 确认取消「已抽取」：同时撤销该奖项的中奖记录，否则中奖名单、抽奖池里会残留这批人
+    function confirmCancelUsed() {
+        const item = cancelUsedPrize.value
+        cancelUsedPrize.value = null
+        if (!item) {
+            return
+        }
+        const affectedCount = personConfig.removePrizeWinners(item.id)
+        item.isUsed = false
+        item.isUsedCount = 0
+        item.separateCount.countList = []
+        if (affectedCount > 0) {
+            toast.info(i18n.global.t('error.cancelPrizeUsed', { count: affectedCount }))
+        }
     }
 
     function changePrizePerson(item: IPrizeConfig) {
@@ -226,6 +256,10 @@ export function usePrizeConfig() {
         submitData,
         changePrizePerson,
         changePrizeStatus,
+        cancelUsedPrize,
+        cancelUsedWinnerCount,
+        confirmCancelUsed,
+        closeCancelUsed,
         selectPrize,
         localImageList,
         getAllPersonList,

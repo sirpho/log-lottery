@@ -1,18 +1,47 @@
 <script setup lang='ts'>
 import { Grip } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useI18n } from 'vue-i18n'
+import CustomDialog from '@/components/Dialog/index.vue'
 import { HoverTip } from '@/components/index'
 import EditSeparateDialog from '@/components/NumberSeparate/EditSeparateDialog.vue'
 import PageHeader from '@/components/PageHeader/index.vue'
 import { usePrizeConfig } from './usePrizeConfig'
 
-const { addPrize, resetDefault, delAll, delItem, prizeList, currentPrize, selectedPrize, submitData, changePrizePerson, changePrizeStatus, selectPrize, localImageList, getAllPersonList, isDesignatedDisabled, handleDesignatedChange } = usePrizeConfig()
+const { addPrize, resetDefault, delAll, delItem, prizeList, currentPrize, selectedPrize, submitData, changePrizePerson, changePrizeStatus, cancelUsedPrize, cancelUsedWinnerCount, confirmCancelUsed, closeCancelUsed, selectPrize, localImageList, getAllPersonList, isDesignatedDisabled, handleDesignatedChange } = usePrizeConfig()
 const { t } = useI18n()
+
+// 取消「已抽取」的二次确认弹框
+const cancelUsedDialogRef = ref()
+watch(cancelUsedPrize, (prize) => {
+    if (prize) {
+        cancelUsedDialogRef.value?.showDialog()
+    }
+})
+const cancelUsedDesc = computed(() => {
+    const prize = cancelUsedPrize.value
+    if (!prize) {
+        return ''
+    }
+    const count = cancelUsedWinnerCount.value
+    if (count > 0) {
+        return t('dialog.dialogCancelPrizeUsed', { prize: prize.name, count })
+    }
+
+    return t('dialog.dialogCancelPrizeUsedEmpty')
+})
 </script>
 
 <template>
   <div>
+    <CustomDialog
+      ref="cancelUsedDialogRef"
+      :title="t('dialog.titleTip')"
+      :desc="cancelUsedDesc"
+      :cancel-func="closeCancelUsed"
+      :submit-func="confirmCancelUsed"
+    />
     <PageHeader :title="t('viewTitle.prizeManagement')">
       <template #buttons>
         <div class="flex w-full gap-3">
@@ -88,7 +117,7 @@ const { t } = useI18n()
           </div>
           <input
             type="checkbox" :checked="item.isUsed" class="border-solid checkbox checkbox-secondary border"
-            @change="changePrizeStatus(item)"
+            @click.prevent="changePrizeStatus(item)"
           >
         </label>
         <label class="w-full max-w-xs form-control">
