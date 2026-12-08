@@ -1,0 +1,8 @@
+# Prebuilt static files only, so the image can be built without Node.js.
+# Useful for intranet servers: everything is copied from the local dist/.
+FROM nginx:1.26
+
+COPY dist /usr/share/nginx/html/log-lottery
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80

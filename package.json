@@ -16,6 +16,8 @@
     "preview": "vite preview",
     "lint": "eslint ./src",
     "lint:fix": "eslint ./src --fix",
+    "docker:pack": "bash scripts/build-docker-package.sh",
+    "docker:pack:fast": "bash scripts/build-docker-package.sh --skip-build",
     "prepare": "husky"
   },
   "dependencies": {
