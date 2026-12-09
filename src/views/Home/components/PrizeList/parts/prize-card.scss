@@ -112,8 +112,7 @@ $text-sub: #B08E6C;
     background: #F3E7D6;
     border: 1px solid rgba(230, 210, 180, 0.8);
 
-    img,
-    :deep(img) {
+    img {
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -236,4 +235,54 @@ $text-sub: #B08E6C;
         transform: scale(1.08);
         box-shadow: 0 4px 10px rgba(150, 90, 30, 0.28);
     }
+}
+
+/* ---------------- 临时抽奖卡片（与正式奖项同一套视觉） ---------------- */
+.prize-panel--single {
+    width: 236px;
+    max-height: none;
+}
+
+.prize-item-actions {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.prize-mini-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(217, 174, 106, 0.9);
+    background: rgba(255, 255, 255, 0.92);
+    color: #8A5A2B;
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        color: #B00810;
+        border-color: #D9111B;
+        transform: scale(1.1);
+        box-shadow: 0 2px 6px rgba(180, 20, 20, 0.25);
+    }
+
+    &:active {
+        transform: scale(0.94);
+    }
+}
+
+.prize-item.is-current .prize-mini-btn {
+    background: rgba(255, 248, 232, 0.94);
+    border-color: rgba(255, 233, 180, 0.95);
+    color: #A60A10;
+}
+
+.prize-item.is-temporary.is-used {
+    opacity: 0.78;
+    filter: grayscale(0.3);
 }

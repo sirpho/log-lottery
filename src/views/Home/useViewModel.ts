@@ -37,6 +37,10 @@ export function useViewModel() {
     const containerRef = ref<HTMLElement>()
     // 是否可以操作
     const canOperate = ref(true)
+    // 停止倒计时中（3-2-1），期间不允许重复点击停止按钮
+    const isStopping = ref(false)
+    // 本轮是否已抽完（中奖弹窗未确认前），避免定时停止与手动停止重复触发
+    const isRoundFinished = ref(false)
     let scene: any = null
     let camera: any = null
     let renderer: any = null
@@ -45,9 +49,8 @@ export function useViewModel() {
     const currentStatus = ref<LotteryStatus>(LotteryStatus.init) // 0为初始状态， 1为抽奖准备状态，2为抽奖中状态，3为抽奖结束状态
     const tableData = ref<any[]>([])
     const luckyTargets = ref<any[]>([])
-    // 中奖弹框列数：每 5 人占一列（1-5 单列，6-10 双列……），最多 5 列
-    // 弹窗高度固定，单列超过 5 行会溢出，因此按 5 人一列分栏
-    const luckyTargetsColumns = computed(() => Math.min(5, Math.max(1, Math.ceil(luckyTargets.value.length / 5))))
+    // 中奖弹框列数：每 5 人占一列（1-5 单列，6-10 双列……），最多 4 列（超出则纵向滚动）
+    const luckyTargetsColumns = computed(() => Math.min(4, Math.max(1, Math.ceil(luckyTargets.value.length / 5))))
     // 本次抽奖人数，每次开始抽奖时按「当前批次剩余人数」（未分批时为该奖项剩余人数）计算
     const luckyCount = ref(0)
     const personPool = ref<IPersonConfig[]>([])
@@ -465,6 +468,8 @@ export function useViewModel() {
             console.warn('音频上下文不可用:', e)
         }
         canOperate.value = true
+        isStopping.value = false
+        isRoundFinished.value = false
         isPaused.value = false
         isShowLuckyTargets.value = false
         currentStatus.value = LotteryStatus.ready
@@ -474,7 +479,8 @@ export function useViewModel() {
      * @description 开始抽奖
      */
     function startLottery() {
-        if (!canOperate.value) {
+        // 只允许在「待抽奖」状态下开始，避免按钮切换动画期间被重复点击
+        if (!canOperate.value || isStopping.value || currentStatus.value !== LotteryStatus.ready) {
             return
         }
         // 验证是否已抽完全部奖项
@@ -560,10 +566,11 @@ export function useViewModel() {
         // 开始播放抽奖音乐
         startLotteryMusic()
 
+        isRoundFinished.value = false
         currentStatus.value = LotteryStatus.running
         if (definiteTime.value) {
             setTimeout(() => {
-                if (currentStatus.value === LotteryStatus.running) {
+                if (currentStatus.value === LotteryStatus.running && !isStopping.value && !isRoundFinished.value) {
                     stopLottery()
                 }
             }, definiteTime.value * 1000)
@@ -576,9 +583,15 @@ export function useViewModel() {
      * @description: 停止抽奖，抽出幸运人
      */
     async function stopLottery() {
-        if (!canOperate.value) {
+        // 抽出结果后、弹窗未确认前（isRoundFinished），以及 3-2-1 倒计时期间（isStopping）
+        // 都不允许再次点击，必须等这一轮结束
+        if (!canOperate.value || isStopping.value || isRoundFinished.value || currentStatus.value !== LotteryStatus.running) {
             return
         }
+        // 立即上锁：按钮变为不可点击，倒计时结束后才解锁
+        isStopping.value = true
+        canOperate.value = false
+
         countText.value = '叁'
         showCount.value = true
 
@@ -590,7 +603,14 @@ export function useViewModel() {
 
         await delayAsync(1)
         showCount.value = false
-        await doStopLottery()
+        try {
+            await doStopLottery()
+        }
+        finally {
+            isStopping.value = false
+            // 兜底解锁，避免异常时按钮永远不可点击
+            canOperate.value = true
+        }
     }
 
     async function doStopLottery() {
@@ -612,6 +632,8 @@ export function useViewModel() {
         await delayAsync(0.5)
         title.value = currentPrize.value.name
 
+        // 本轮已抽完，需等待用户确认（关闭弹窗）后才进入下一轮
+        isRoundFinished.value = true
         canOperate.value = true
         visible.value = true
     }
@@ -765,15 +787,6 @@ export function useViewModel() {
         renderer = null
     }
     /**
-     * @description: 设置默认人员列表
-     */
-    function setDefaultPersonList() {
-        personConfig.setDefaultPersonList()
-        // 刷新页面
-        window.location.reload()
-    }
-
-    /**
      * 初始化人员信息，初始化threejs
      */
     const init = () => {
@@ -813,12 +826,15 @@ export function useViewModel() {
     })
 
     const handleClose = () => {
+        // 弹窗已关闭后重复点击不再重复计入结果
+        if (!visible.value) {
+            return
+        }
         visible.value = false
         continueLottery()
     }
 
     return {
-        setDefaultPersonList,
         startLottery,
         continueLottery,
         quitLottery,
@@ -831,6 +847,7 @@ export function useViewModel() {
         titleFontSyncGlobal,
         showCount,
         countText,
+        isStopping,
         visible,
         title,
         luckyTargets,

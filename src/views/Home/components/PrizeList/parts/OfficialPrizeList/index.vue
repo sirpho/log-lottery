@@ -156,6 +156,6 @@ watch([prizeShow, () => props.temporaryPrizeShow, totalCount], (val) => {
   </transition>
 </template>
 
-<style scoped lang="scss">
-@use "./index.scss";
+<style lang="scss">
+@use "../prize-card";
 </style>

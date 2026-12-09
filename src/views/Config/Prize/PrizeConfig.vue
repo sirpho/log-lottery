@@ -9,7 +9,34 @@ import EditSeparateDialog from '@/components/NumberSeparate/EditSeparateDialog.v
 import PageHeader from '@/components/PageHeader/index.vue'
 import { usePrizeConfig } from './usePrizeConfig'
 
-const { addPrize, resetDefault, delAll, delItem, prizeList, currentPrize, selectedPrize, submitData, changePrizePerson, changePrizeStatus, cancelUsedPrize, cancelUsedWinnerCount, confirmCancelUsed, closeCancelUsed, selectPrize, localImageList, getAllPersonList, isDesignatedDisabled, handleDesignatedChange } = usePrizeConfig()
+const {
+    addPrize,
+    resetDefault,
+    requestDeleteAll,
+    deleteAllPending,
+    confirmDeleteAll,
+    closeDeleteAll,
+    requestDeletePrize,
+    deleteTargetPrize,
+    deleteTargetWinnerCount,
+    confirmDeletePrize,
+    closeDeletePrize,
+    prizeList,
+    currentPrize,
+    selectedPrize,
+    submitData,
+    changePrizePerson,
+    changePrizeStatus,
+    cancelUsedPrize,
+    cancelUsedWinnerCount,
+    confirmCancelUsed,
+    closeCancelUsed,
+    selectPrize,
+    localImageList,
+    getAllPersonList,
+    isDesignatedDisabled,
+    handleDesignatedChange,
+} = usePrizeConfig()
 const { t } = useI18n()
 
 // 取消「已抽取」的二次确认弹框
@@ -31,6 +58,34 @@ const cancelUsedDesc = computed(() => {
 
     return t('dialog.dialogCancelPrizeUsedEmpty')
 })
+
+// 删除奖项的二次确认弹框
+const deletePrizeDialogRef = ref()
+watch(deleteTargetPrize, (prize) => {
+    if (prize) {
+        deletePrizeDialogRef.value?.showDialog()
+    }
+})
+const deletePrizeDesc = computed(() => {
+    const prize = deleteTargetPrize.value
+    if (!prize) {
+        return ''
+    }
+    const count = deleteTargetWinnerCount.value
+    if (count > 0) {
+        return t('dialog.dialogDeletePrize', { prize: prize.name, count })
+    }
+
+    return t('dialog.dialogDeletePrizeEmpty', { prize: prize.name })
+})
+
+// 删除全部奖项的二次确认弹框
+const deleteAllDialogRef = ref()
+watch(deleteAllPending, (pending) => {
+    if (pending) {
+        deleteAllDialogRef.value?.showDialog()
+    }
+})
 </script>
 
 <template>
@@ -42,6 +97,20 @@ const cancelUsedDesc = computed(() => {
       :cancel-func="closeCancelUsed"
       :submit-func="confirmCancelUsed"
     />
+    <CustomDialog
+      ref="deletePrizeDialogRef"
+      :title="t('dialog.titleTip')"
+      :desc="deletePrizeDesc"
+      :cancel-func="closeDeletePrize"
+      :submit-func="confirmDeletePrize"
+    />
+    <CustomDialog
+      ref="deleteAllDialogRef"
+      :title="t('dialog.titleTip')"
+      :desc="t('dialog.dialogDeleteAllPrize')"
+      :cancel-func="closeDeleteAll"
+      :submit-func="confirmDeleteAll"
+    />
     <PageHeader :title="t('viewTitle.prizeManagement')">
       <template #buttons>
         <div class="flex w-full gap-3">
@@ -51,7 +120,7 @@ const cancelUsedDesc = computed(() => {
           <button class="btn btn-info btn-sm" @click="resetDefault">
             {{ t('button.resetDefault') }}
           </button>
-          <button class="btn btn-error btn-sm" @click="delAll">
+          <button class="btn btn-error btn-sm" @click="requestDeleteAll">
             {{ t('button.allDelete') }}
           </button>
         </div>
@@ -185,7 +254,7 @@ const cancelUsedDesc = computed(() => {
             <span class="label-text">{{ t('table.operation') }}</span>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-error btn-xs" @click="delItem(item)">{{ t('button.delete') }}</button>
+            <button class="btn btn-error btn-xs" @click="requestDeletePrize(item)">{{ t('button.delete') }}</button>
           </div>
         </label>
       </div>

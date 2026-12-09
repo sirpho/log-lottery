@@ -2,6 +2,10 @@ import type { IImage, IMusic } from '@/types/storeType'
 import { defineStore } from 'pinia'
 import i18n, { browserLanguage } from '@/locales/i18n'
 import { defaultImageList, defaultMusicList, defaultPatternList } from './data'
+
+// 首页标题默认颜色（与首页 .lottery-title 的默认样式保持一致）
+export const DEFAULT_TITLE_COLOR = '#212334'
+
 // import { IPrizeConfig } from '@/types/storeType';
 export const useGlobalConfig = defineStore('global', {
     state() {
@@ -29,6 +33,7 @@ export const useGlobalConfig = defineStore('global', {
                     font: '微软雅黑',
                     titleFont: '微软雅黑',
                     titleFontSyncGlobal: true,
+                    titleColor: DEFAULT_TITLE_COLOR,
                 },
                 musicList: defaultMusicList as IMusic[],
                 imageList: defaultImageList as IImage[],
@@ -67,6 +72,10 @@ export const useGlobalConfig = defineStore('global', {
         // 获取文字颜色
         getTextColor(state) {
             return state.globalConfig.theme.textColor
+        },
+        // 获取首页标题颜色
+        getTitleColor(state) {
+            return state.globalConfig.theme.titleColor || DEFAULT_TITLE_COLOR
         },
         // 获取卡片宽高
         getCardSize(state) {
@@ -165,6 +174,10 @@ export const useGlobalConfig = defineStore('global', {
         // 设置文字颜色
         setTextColor(textColor: string) {
             this.globalConfig.theme.textColor = textColor
+        },
+        // 设置首页标题颜色
+        setTitleColor(titleColor: string) {
+            this.globalConfig.theme.titleColor = titleColor || DEFAULT_TITLE_COLOR
         },
         // 设置卡片宽高
         setCardSize(cardSize: { width: number, height: number }) {
@@ -309,6 +322,7 @@ export const useGlobalConfig = defineStore('global', {
                     font: '微软雅黑',
                     titleFont: '微软雅黑',
                     titleFontSyncGlobal: true,
+                    titleColor: DEFAULT_TITLE_COLOR,
                 },
                 musicList: defaultMusicList as IMusic[],
                 imageList: defaultImageList as IImage[],

@@ -7,6 +7,8 @@ import { LotteryStatus } from '@/views/Home/type'
 interface Props {
     currentStatus: LotteryStatus
     tableData: any[]
+    /** 停止倒计时（3-2-1）中：按钮置为不可点击，等本轮抽完才可再操作 */
+    isStopping?: boolean
     startLottery: () => void
     stopLottery: () => void
     continueLottery: () => void
@@ -14,7 +16,7 @@ interface Props {
 }
 const props = defineProps<Props>()
 
-const { currentStatus, startLottery, stopLottery, continueLottery, quitLottery } = toRefs(props)
+const { currentStatus, isStopping, startLottery, stopLottery, continueLottery, quitLottery } = toRefs(props)
 </script>
 
 <template>
@@ -36,11 +38,13 @@ const { currentStatus, startLottery, stopLottery, continueLottery, quitLottery }
       <div v-else-if="currentStatus === LotteryStatus.running" key="running" class="lottery-btn-group">
         <button
           class="lottery-btn lottery-btn--ghost is-running"
+          :class="{ 'is-locked': isStopping }"
           type="button"
+          :disabled="isStopping"
           :style="{ backgroundImage: `url(${btnCream})` }"
           @click="stopLottery"
         >
-          <span class="lottery-btn__text">抽取幸运儿</span>
+          <span class="lottery-btn__text">{{ isStopping ? '抽取中…' : '抽取幸运儿' }}</span>
         </button>
       </div>
 

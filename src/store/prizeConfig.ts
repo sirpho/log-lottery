@@ -3,6 +3,25 @@ import { cloneDeep } from 'lodash-es'
 import { defineStore } from 'pinia'
 import { defaultCurrentPrize, defaultPrizeList } from './data'
 
+// 没有可抽奖项时的占位对象（isUsed 为 true，主页点开始会提示已抽完，不会抽到已删除的奖项）
+function createEmptyPrize(): IPrizeConfig {
+    return {
+        id: '',
+        name: '',
+        sort: 0,
+        isAll: false,
+        count: 0,
+        isUsedCount: 0,
+        picture: { id: '-1', name: '', url: '' },
+        separateCount: { enable: true, countList: [] },
+        desc: '',
+        isShow: false,
+        isUsed: true,
+        frequency: 1,
+        designatedList: [],
+    }
+}
+
 export const usePrizeConfig = defineStore('prize', {
     state() {
         return {
@@ -63,6 +82,10 @@ export const usePrizeConfig = defineStore('prize', {
     // 设置奖项
         setPrizeConfig(prizeList: IPrizeConfig[]) {
             this.prizeConfig.prizeList = prizeList
+            // 奖项被全部删除后，当前奖项指向占位对象，避免主页仍按已删除的奖项抽奖
+            if (prizeList.length === 0) {
+                this.prizeConfig.currentPrize = createEmptyPrize()
+            }
         },
         // 添加奖项
         addPrizeConfig(prizeConfigItem: IPrizeConfig) {
@@ -70,7 +93,13 @@ export const usePrizeConfig = defineStore('prize', {
         },
         // 删除奖项
         deletePrizeConfig(prizeConfigItemId: number | string) {
-            this.prizeConfig.prizeList = this.prizeConfig.prizeList.filter(item => item.id !== prizeConfigItemId)
+            const targetId = String(prizeConfigItemId)
+            this.prizeConfig.prizeList = this.prizeConfig.prizeList.filter(item => String(item.id) !== targetId)
+            // 删掉的正好是当前抽取的奖项时，切到一个未抽完的奖项，避免主页仍指向已删除的奖项
+            if (String(this.prizeConfig.currentPrize?.id) === targetId) {
+                const nextPrize = this.prizeConfig.prizeList.find(item => !item.isUsed) || this.prizeConfig.prizeList[0]
+                this.setCurrentPrize(nextPrize || createEmptyPrize())
+            }
         },
         // 更新奖项数据
         updatePrizeConfig(prizeConfigItem: IPrizeConfig) {
@@ -202,11 +231,16 @@ export const usePrizeConfig = defineStore('prize', {
                 }
             }
         },
-        // 清空中奖信息
+        // 清空中奖信息（人员名单里的中奖记录由 personConfig 清）
         clearPrize() {
             for (const item of this.prizeConfig.prizeList) {
                 item.isUsed = false
                 item.isUsedCount = 0
+                // 分批进度必须一起清零：否则重置后仍被认为是「每批都抽完」，
+                // 下次抽奖会一次抽完整个奖项（如 5/15/10 直接抽 30 人）
+                item.separateCount?.countList?.forEach((separateItem) => {
+                    separateItem.isUsedCount = 0
+                })
             }
             this.prizeConfig = cloneDeep(this.prizeConfig)
         },

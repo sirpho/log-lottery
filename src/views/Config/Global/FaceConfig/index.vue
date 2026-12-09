@@ -26,6 +26,7 @@ const {
     cardColorValue,
     luckyCardColorValue,
     textColorValue,
+    titleColorValue,
     patternColorValue,
     imageList,
     rowCount,
@@ -52,6 +53,7 @@ const {
       <TextSetting
         v-model:top-title-value="topTitleValue"
         v-model:language-value="languageValue"
+        v-model:title-color-value="titleColorValue"
         v-model:text-size-value="textSizeValue"
         v-model:current-font-value="currentFontValue"
         v-model:current-title-font-value="currentTitleFontValue"

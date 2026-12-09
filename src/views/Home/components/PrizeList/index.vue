@@ -16,6 +16,7 @@ const {
     submitTemporaryPrize,
     submitData,
     deleteTemporaryPrize,
+    temporaryWinnerCount,
     prizeShow,
     currentPrize,
     localPrizeList,
@@ -41,6 +42,7 @@ const {
       <TemporaryList
         v-if="temporaryPrize.isShow"
         :temporary-prize="temporaryPrize"
+        :temporary-winner-count="temporaryWinnerCount"
         :add-temporary-prize="addTemporaryPrize"
         :delete-temporary-prize="deleteTemporaryPrize"
       />

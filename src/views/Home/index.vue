@@ -14,11 +14,11 @@ import { useViewModel } from './useViewModel'
 import 'vue-toast-notification/dist/theme-sugar.css'
 
 const viewModel = useViewModel()
-const { setDefaultPersonList, visible, title, luckyTargets, luckyTargetsColumns, handleClose, tableData, currentStatus, showCount, countText, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal } = viewModel
+const { visible, title, luckyTargets, luckyTargetsColumns, handleClose, tableData, currentStatus, showCount, countText, isStopping, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal } = viewModel
 const globalConfig = useStore().globalConfig
 
 const { t } = useI18n()
-const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize } = storeToRefs(globalConfig)
+const { getTopTitle: topTitle, getTitleColor: titleColor } = storeToRefs(globalConfig)
 
 // 名单分列：人多时按列排布，避免单列过长
 const listStyle = computed(() => ({
@@ -32,10 +32,8 @@ const listStyle = computed(() => ({
 
     <HeaderTitle
       :table-data="tableData"
-      :text-size="textSize"
-      :text-color="textColor"
+      :title-color="titleColor"
       :top-title="topTitle"
-      :set-default-person-list="setDefaultPersonList"
       :is-initial-done="isInitialDone"
       :title-font="titleFont"
       :title-font-sync-global="titleFontSyncGlobal"
@@ -58,6 +56,7 @@ const listStyle = computed(() => ({
     <OptionButton
       v-if="!visible"
       :current-status="currentStatus"
+      :is-stopping="isStopping"
       :table-data="tableData"
       :start-lottery="startLottery"
       :stop-lottery="stopLottery"
@@ -85,15 +84,20 @@ const listStyle = computed(() => ({
             </DialogTitle>
           </div>
 
-          <div class="win-list" :class="{ 'is-dense': luckyTargets.length > 5 }" :style="listStyle">
-            <DialogDescription
-              v-for="(item, index) in luckyTargets"
-              :key="item.uid"
-              class="win-item"
-              :style="{ animationDelay: `${Math.min(index, 24) * 45}ms` }"
-            >
-              {{ item.uid }} {{ item.name }}
-            </DialogDescription>
+          <div
+            class="win-list"
+            :class="{ 'is-dense': luckyTargets.length > 5, 'is-multi-column': luckyTargetsColumns >= 3 }"
+          >
+            <div class="win-grid" :style="listStyle">
+              <DialogDescription
+                v-for="(item, index) in luckyTargets"
+                :key="item.uid"
+                class="win-item"
+                :style="{ animationDelay: `${Math.min(index, 24) * 45}ms` }"
+              >
+                {{ item.uid }} {{ item.name }}
+              </DialogDescription>
+            </div>
           </div>
         </DialogPanel>
       </div>
@@ -339,28 +343,34 @@ const listStyle = computed(() => ({
 }
 
 .win-list {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   margin-top: 5.85%;
-  display: grid;
-  align-content: start;
-  /* 行高按内容计算，避免人数超出弹窗高度时行被压成 0 高导致文字消失 */
-  grid-auto-rows: min-content;
-  column-gap: 2%;
-  row-gap: 2.05em;
+  /* 底部留出背景图红绸/红包装饰的高度，内容整体上提，避免文字压在红色装饰上 */
+  margin-bottom: 14.5%;
+  /* 人数超出弹窗高度时纵向滚动，保证每个人都能完整看到 */
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 4%;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0 2px 2%;
   font-size: clamp(14px, 1.7vw, 24px);
   color: #333333;
+  /* 底部轻微渐隐，提示还能继续滚动 */
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%);
 
   &::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba(186, 0, 13, 0.35);
-    border-radius: 3px;
+    background: rgba(186, 0, 13, 0.45);
+    border-radius: 4px;
+
+    &:hover {
+      background: rgba(186, 0, 13, 0.65);
+    }
   }
 
   &::-webkit-scrollbar-track {
@@ -368,20 +378,42 @@ const listStyle = computed(() => ({
   }
 }
 
+/* 姓名一律完整展示：换行而绝不省略号截断 */
 .win-item {
   min-height: 1.15em;
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.3;
   letter-spacing: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   animation: win-item-in 0.4s ease both;
+}
+
+/* 3 列及以上：名单左对齐，避免居中排版显得参差不齐 */
+.win-list.is-multi-column .win-item {
+  text-align: left;
+  padding-left: 4%;
+  padding-right: 4%;
+}
+
+/* 名单网格：最多 4 列，人多时由外层容器滚动 */
+.win-grid {
+  display: grid;
+  align-content: start;
+  /* 行高按内容计算，避免人数超出弹窗高度时行被压成 0 高导致文字消失 */
+  grid-auto-rows: min-content;
+  column-gap: 2%;
+  row-gap: 1.5em;
+}
+
+.win-list.is-dense .win-grid {
+  row-gap: 1.05em;
 }
 
 /* 人数较多时收紧行距，尽量在一屏内看全 */
 .win-list.is-dense {
-  row-gap: 1.15em;
   font-size: clamp(13px, 1.5vw, 21px);
 }
 

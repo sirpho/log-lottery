@@ -19,6 +19,7 @@ export const dataEn = {
     prizeFull: 'Full',
     prizeWaiting: 'Waiting',
     prizeCurrent: 'Current',
+    prizeTemporary: 'Temp',
     winnerUnit: 'winners',
 }
 
@@ -43,6 +44,7 @@ export const dataZhCn = {
     prizeFull: '已满',
     prizeWaiting: '待抽',
     prizeCurrent: '当前',
+    prizeTemporary: '临时',
     winnerUnit: '人',
 }
 

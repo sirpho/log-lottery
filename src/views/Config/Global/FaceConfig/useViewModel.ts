@@ -20,6 +20,7 @@ export function useViewModel() {
         getCardColor: cardColor,
         getLuckyColor: luckyCardColor,
         getTextColor: textColor,
+        getTitleColor: titleColor,
         getCardSize: cardSize,
         getTextSize: textSize,
         getRowCount: rowCount,
@@ -42,6 +43,7 @@ export function useViewModel() {
     const cardColorValue = ref(structuredClone(cardColor.value))
     const luckyCardColorValue = ref(structuredClone(luckyCardColor.value))
     const textColorValue = ref(structuredClone(textColor.value))
+    const titleColorValue = ref(structuredClone(titleColor.value))
     const cardSizeValue = ref(structuredClone(cardSize.value))
     const textSizeValue = ref(structuredClone(textSize.value))
     const rowCountValue = ref(structuredClone(rowCount.value))
@@ -166,6 +168,9 @@ export function useViewModel() {
     watch(textColorValue, (val: string) => {
         globalConfig.setTextColor(val)
     }, { deep: true })
+    watch(titleColorValue, (val: string) => {
+        globalConfig.setTitleColor(val)
+    }, { deep: true })
 
     watch(cardSizeValue, (val: { width: number, height: number }) => {
         globalConfig.setCardSize(val)
@@ -225,6 +230,7 @@ export function useViewModel() {
         cardColorValue,
         luckyCardColorValue,
         textColorValue,
+        titleColorValue,
         patternColorValue,
         imageList,
         rowCount,

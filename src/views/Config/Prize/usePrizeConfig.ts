@@ -25,6 +25,21 @@ export function usePrizeConfig() {
     const selectedPrize = ref<IPrizeConfig | null>()
     // 等待二次确认取消「已抽取」的奖项，null 表示当前没有待确认的操作
     const cancelUsedPrize = ref<IPrizeConfig | null>(null)
+    // 等待二次确认删除的奖项
+    const deleteTargetPrize = ref<IPrizeConfig | null>(null)
+
+    // 该奖项当前的中奖人数，删除时会一并清空
+    const deleteTargetWinnerCount = computed(() => {
+        const prize = deleteTargetPrize.value
+        if (!prize) {
+            return 0
+        }
+        const targetId = String(prize.id)
+
+        return personConfig.getAllPersonList.filter(person =>
+            (person.prizeId || []).some(id => String(id) === targetId),
+        ).length
+    })
 
     // 该奖项当前的中奖人数：取消「已抽取」会把这些记录一并清空，弹框里提示给用户
     const cancelUsedWinnerCount = computed(() => {
@@ -197,8 +212,51 @@ export function usePrizeConfig() {
         }
     }
 
-    function delItem(item: IPrizeConfig) {
-        prizeConfig.deletePrizeConfig(item.id)
+    // 删除奖项是破坏性操作：先二次确认，确认后连同该奖项的中奖记录一起撤销
+    function requestDeletePrize(item: IPrizeConfig) {
+        deleteTargetPrize.value = item
+    }
+    function closeDeletePrize() {
+        deleteTargetPrize.value = null
+    }
+    function confirmDeletePrize() {
+        const item = deleteTargetPrize.value
+        deleteTargetPrize.value = null
+        if (!item) {
+            return
+        }
+        // 中奖人员回到未中奖名单，释放他们占用的名额
+        const affectedCount = personConfig.removePrizeWinners(item.id)
+        prizeList.value = prizeList.value.filter(prizeItem => String(prizeItem.id) !== String(item.id))
+        // 当前抽取的奖项被删除时切到其它奖项
+        if (String(currentPrize.value?.id) === String(item.id)) {
+            const nextPrize = prizeList.value.find(prizeItem => !prizeItem.isUsed) || prizeList.value[0]
+            if (nextPrize) {
+                prizeConfig.setCurrentPrize(nextPrize)
+            }
+        }
+        if (affectedCount > 0) {
+            toast.success(i18n.global.t('error.deletePrizeWithWinners', { count: affectedCount }))
+        }
+        else {
+            toast.success(i18n.global.t('error.deleteSuccess'))
+        }
+    }
+
+    // 删除全部奖项同样需要确认，并撤销这些奖项的中奖记录
+    const deleteAllPending = ref(false)
+    function requestDeleteAll() {
+        deleteAllPending.value = true
+    }
+    function closeDeleteAll() {
+        deleteAllPending.value = false
+    }
+    function confirmDeleteAll() {
+        deleteAllPending.value = false
+        for (const prizeItem of prizeList.value) {
+            personConfig.removePrizeWinners(prizeItem.id)
+        }
+        prizeList.value = []
         toast.success(i18n.global.t('error.deleteSuccess'))
     }
     function addPrize() {
@@ -232,10 +290,6 @@ export function usePrizeConfig() {
         prizeList.value = cloneDeep(localPrizeList.value)
         toast.success(i18n.global.t('error.success'))
     }
-    async function delAll() {
-        prizeList.value = []
-        toast.success(i18n.global.t('error.success'))
-    }
     onMounted(() => {
         getImageDbStore()
     })
@@ -246,10 +300,17 @@ export function usePrizeConfig() {
     return {
         addPrize,
         resetDefault,
-        delAll,
         isDesignatedDisabled,
         handleDesignatedChange,
-        delItem,
+        requestDeletePrize,
+        deleteTargetPrize,
+        deleteTargetWinnerCount,
+        confirmDeletePrize,
+        closeDeletePrize,
+        requestDeleteAll,
+        deleteAllPending,
+        confirmDeleteAll,
+        closeDeleteAll,
         prizeList,
         currentPrize,
         selectedPrize,

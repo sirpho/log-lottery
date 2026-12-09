@@ -75,6 +75,19 @@
     &.is-running .lottery-btn__text {
         animation: btn-dots 1.4s ease-in-out infinite;
     }
+
+    /* 倒计时锁定态：本轮抽完前不可再次点击 */
+    &.is-locked {
+        opacity: 0.82;
+        cursor: not-allowed;
+        filter: grayscale(0.2) drop-shadow(0 6px 14px rgba(150, 20, 20, 0.18));
+
+        &:hover,
+        &:active {
+            transform: none;
+            filter: grayscale(0.2) drop-shadow(0 6px 14px rgba(150, 20, 20, 0.18));
+        }
+    }
 }
 
 @keyframes btn-breathe {

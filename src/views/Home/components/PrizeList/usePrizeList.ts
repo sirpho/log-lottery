@@ -1,12 +1,13 @@
 import type { IPrizeConfig } from '@/types/storeType'
 import { storeToRefs } from 'pinia'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import i18n from '@/locales/i18n'
 
 import useStore from '@/store'
 
 export function usePrizeList(temporaryPrizeRef: any) {
     const prizeConfig = useStore().prizeConfig
+    const personConfig = useStore().personConfig
     const globalConfig = useStore().globalConfig
     const system = useStore().system
     const {
@@ -28,7 +29,25 @@ export function usePrizeList(temporaryPrizeRef: any) {
         temporaryPrizeRef.value.showDialog()
     }
 
+    // 临时奖项当前的中奖人数（删除时提示，确认后一并清空）
+    const temporaryWinnerCount = computed(() => {
+        const prizeId = temporaryPrize.value?.id
+        if (!prizeId) {
+            return 0
+        }
+        const targetId = String(prizeId)
+
+        return personConfig.getAllPersonList.filter(person =>
+            (person.prizeId || []).some(id => String(id) === targetId),
+        ).length
+    })
+
     function deleteTemporaryPrize() {
+        const prizeId = temporaryPrize.value.id
+        // 删除临时奖项：同步撤销它的中奖记录，让中奖人员回到未中奖名单
+        if (prizeId) {
+            personConfig.removePrizeWinners(prizeId)
+        }
         temporaryPrize.value.isShow = false
         prizeConfig.setTemporaryPrize(temporaryPrize.value)
     }
@@ -91,6 +110,7 @@ export function usePrizeList(temporaryPrizeRef: any) {
         submitTemporaryPrize,
         submitData,
         deleteTemporaryPrize,
+        temporaryWinnerCount,
         prizeShow,
         localPrizeList,
         isMobile,
