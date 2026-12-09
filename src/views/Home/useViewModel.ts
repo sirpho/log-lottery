@@ -487,7 +487,8 @@ export function useViewModel() {
         if (currentPrize.value.isUsed || !currentPrize.value) {
             toast.open({
                 message: i18n.global.t('error.personIsAllDone'),
-                type: 'warning',
+                // done：抽奖抽完了，提示里展示设计稿的「礼花」图标
+                type: 'done',
                 position: 'top-right',
                 duration: 10000,
             })

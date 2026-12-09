@@ -14,6 +14,7 @@ import './style/fonts.scss'
 import './style.css'
 import './style/markdown.css'
 import './style/style.scss'
+import './style/toast.scss'
 // 全局svg组件
 import 'virtual:svg-icons-register'
 
@@ -21,6 +22,9 @@ import 'virtual:svg-icons-register'
 const BUILTIN_FONT = 'Maple Mono NF CN'
 // 旧版本默认字体，视为「未自定义」，自动迁移到内置字体
 const LEGACY_DEFAULT_FONT = '微软雅黑'
+// 旧版本默认标题颜色，视为「未自定义」，自动迁移到新版默认色（设计稿红）
+const LEGACY_TITLE_COLOR = '#212334'
+const DEFAULT_TITLE_COLOR = '#E4201F'
 
 // 在应用初始化时尽早设置主题和字体，避免页面加载时的闪烁
 function initializeThemeAndFont() {
@@ -42,6 +46,12 @@ function initializeThemeAndFont() {
             // 设置字体（老数据的默认字体迁移到内置字体）
             if (globalConfig.theme && (!globalConfig.theme.font || globalConfig.theme.font === LEGACY_DEFAULT_FONT)) {
                 globalConfig.theme.font = BUILTIN_FONT
+                localStorage.setItem('globalConfig', JSON.stringify(storageData))
+            }
+            // 标题颜色：旧版默认色视为未自定义，迁移到新版默认色（与首页标题胶囊样式一致）
+            const storedTitleColor = globalConfig.theme?.titleColor
+            if (globalConfig.theme && (!storedTitleColor || (typeof storedTitleColor === 'string' && storedTitleColor.toLowerCase() === LEGACY_TITLE_COLOR))) {
+                globalConfig.theme.titleColor = DEFAULT_TITLE_COLOR
                 localStorage.setItem('globalConfig', JSON.stringify(storageData))
             }
             if (globalConfig.theme?.font) {

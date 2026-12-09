@@ -82,13 +82,18 @@ const titleStyle = computed(() => {
   }
 }
 
+/* 默认标题样式（设计稿）：奶油底 + 金色描边的胶囊，红色加粗标题 */
 .lottery-title {
-  margin: clamp(72px, 14.5vh, 140px) 0 0;
-  font-size: clamp(30px, 3.35vw, 48px);
-  font-weight: 600;
-  letter-spacing: 2px;
+  margin: clamp(72px, 15.8vh, 152px) 0 0;
+  padding: 0.22em 0.95em;
+  border: max(2px, 0.084em) solid #FFC97E;
+  border-radius: 999px;
+  background: #FEE3B6;
+  font-size: clamp(22px, 2.5vw, 36px);
+  font-weight: 700;
+  letter-spacing: 1px;
   line-height: 1.2;
-  color: #212334;
+  color: #E4201F;
   text-align: center;
   white-space: nowrap;
   animation: title-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -98,13 +103,13 @@ const titleStyle = computed(() => {
   0% {
     opacity: 0;
     transform: translateY(-10px);
-    letter-spacing: 10px;
+    letter-spacing: 6px;
   }
 
   100% {
     opacity: 1;
     transform: translateY(0);
-    letter-spacing: 2px;
+    letter-spacing: 1px;
   }
 }
 

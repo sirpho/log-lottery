@@ -4,7 +4,7 @@ import i18n, { browserLanguage } from '@/locales/i18n'
 import { defaultImageList, defaultMusicList, defaultPatternList } from './data'
 
 // 首页标题默认颜色（与首页 .lottery-title 的默认样式保持一致）
-export const DEFAULT_TITLE_COLOR = '#212334'
+export const DEFAULT_TITLE_COLOR = '#E4201F'
 // 内置字体（随应用打包，见 src/style/fonts.scss 与 src/assets/fonts/）
 export const BUILTIN_FONT = 'Maple Mono NF CN'
 

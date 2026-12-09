@@ -7,15 +7,15 @@ import 'vue3-colorpicker/style.css'
 const { t } = useI18n()
 const languageList = defineModel<any[]>('languageList')
 const topTitleValue = defineModel<string>('topTitleValue', { default: '' })
-const titleColorValue = defineModel<string>('titleColorValue', { default: '#212334' })
+const titleColorValue = defineModel<string>('titleColorValue', { default: '#E4201F' })
 const languageValue = defineModel<string>('languageValue', { default: 'zh-CN' })
 const textSizeValue = defineModel<number>('textSizeValue')
 const currentFontValue = defineModel<string>('currentFontValue', { default: '', type: String })
 const currentTitleFontValue = defineModel<string>('currentTitleFontValue', { default: '', type: String })
 const titleFontSyncGlobalValue = defineModel<boolean>('titleFontSyncGlobalValue')
 
-// 标题默认颜色
-const DEFAULT_TITLE_COLOR = '#212334'
+// 标题默认颜色（与设计稿一致）
+const DEFAULT_TITLE_COLOR = '#E4201F'
 </script>
 
 <template>

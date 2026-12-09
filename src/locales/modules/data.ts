@@ -37,7 +37,7 @@ export const dataZhCn = {
     operation: '操作',
     delete: '删除',
     removePerson: '移入未中奖名单',
-    defaultTitle: '抽奖活动',
+    defaultTitle: '团拜会抽奖',
     xlsxName: '人口登记表-zhCn.xlsx',
     readmeName: 'readme-zhCn.md',
     luckyPrize: '恭喜中奖',

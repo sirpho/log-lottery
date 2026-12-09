@@ -38,7 +38,7 @@ export const errorZhCn = {
     uploadSuccess: '上传成功',
     uploadFail: '上传失败',
     notImage: '不是图片',
-    personIsAllDone: '抽奖抽完了',
+    personIsAllDone: '抽奖抽完了！',
     personNotEnough: '抽奖人数不足',
     startDraw: '现在抽取{count}{leftover}人',
     completeInformation: '请填写完整信息',
