@@ -405,7 +405,7 @@ const listStyle = computed(() => ({
   /* 行高按内容计算，避免人数超出弹窗高度时行被压成 0 高导致文字消失 */
   grid-auto-rows: min-content;
   column-gap: 2%;
-  row-gap: 1.5em;
+  row-gap: 0.95em;
 }
 
 .win-list.is-dense .win-grid {
