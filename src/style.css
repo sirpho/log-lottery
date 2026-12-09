@@ -29,6 +29,11 @@
 
 /* @plugin "@tailwindcss/typography" */
 
+/* 默认字体：内置的 Maple Mono NF CN（可在「全局配置 -> 界面设置 -> 全局字体」里改） */
+:root {
+    --app-font-family: "Maple Mono NF CN", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
 body,
 html {
     margin: 0;

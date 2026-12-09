@@ -47,6 +47,7 @@ export const tableEn = {
     playWinMusic: 'Play Win Music',
     resetAllData: 'Reset All Data',
     globalFont: 'Global Font',
+    builtinFont: 'Built-in Font',
     titleFont: 'Title Font',
     syncGlobalFont: 'Sync Global Font',
 }
@@ -100,6 +101,7 @@ export const tableZhCn = {
     playWinMusic: '播放中奖音乐',
     resetAllData: '重置数据',
     globalFont: '全局字体',
+    builtinFont: '内置字体',
     titleFont: '标题字体',
     syncGlobalFont: '同步全局字体',
 }

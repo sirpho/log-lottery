@@ -5,6 +5,8 @@ import { defaultImageList, defaultMusicList, defaultPatternList } from './data'
 
 // 首页标题默认颜色（与首页 .lottery-title 的默认样式保持一致）
 export const DEFAULT_TITLE_COLOR = '#212334'
+// 内置字体（随应用打包，见 src/style/fonts.scss 与 src/assets/fonts/）
+export const BUILTIN_FONT = 'Maple Mono NF CN'
 
 // import { IPrizeConfig } from '@/types/storeType';
 export const useGlobalConfig = defineStore('global', {
@@ -30,8 +32,8 @@ export const useGlobalConfig = defineStore('global', {
                     patternColor: '#1b66c9',
                     patternList: defaultPatternList as number[],
                     background: {}, // 背景颜色或图片
-                    font: '微软雅黑',
-                    titleFont: '微软雅黑',
+                    font: BUILTIN_FONT,
+                    titleFont: BUILTIN_FONT,
                     titleFontSyncGlobal: true,
                     titleColor: DEFAULT_TITLE_COLOR,
                 },
@@ -319,8 +321,8 @@ export const useGlobalConfig = defineStore('global', {
                     patternColor: '#1b66c9',
                     patternList: defaultPatternList as number[],
                     background: {}, // 背景颜色或图片
-                    font: '微软雅黑',
-                    titleFont: '微软雅黑',
+                    font: BUILTIN_FONT,
+                    titleFont: BUILTIN_FONT,
                     titleFontSyncGlobal: true,
                     titleColor: DEFAULT_TITLE_COLOR,
                 },

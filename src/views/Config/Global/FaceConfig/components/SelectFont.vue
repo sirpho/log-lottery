@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/popover'
 import { useLocalFonts } from '@/hooks/useLocalFonts'
 import { cn } from '@/lib/utils'
+import { BUILTIN_FONT } from '@/store/globalConfig'
 
 const props = defineProps<{
     disabled?: boolean
@@ -33,6 +34,8 @@ const open = ref(false)
 const activeKey = ref('')
 const debouncedActiveKey = refDebounced(activeKey, 20)
 const { t } = useI18n()
+// 随应用打包的内置字体：本地字体列表需要浏览器授权，内置字体始终可选
+const builtinFonts = [{ name: BUILTIN_FONT, value: BUILTIN_FONT }]
 function selectFont(selectedValue: any) {
     open.value = false
     activeKey.value = ''
@@ -78,6 +81,17 @@ const disabledStyle = computed(() => {
           <CommandInput class="h-9" placeholder="Search framework..." />
           <CommandList @scroll="handleScroll">
             <CommandEmpty>No framework found.</CommandEmpty>
+            <CommandGroup :heading="t('table.builtinFont')">
+              <CommandItem
+                v-for="font in builtinFonts"
+                :key="font.value"
+                :value="font.value"
+                class="w-full hover:bg-gray-200/60"
+                @select="selectFont(font.value)"
+              >
+                <span :style="{ fontFamily: font.value }">{{ font.name }}</span>
+              </CommandItem>
+            </CommandGroup>
             <CommandGroup>
               <CommandItem
                 v-for="[key, value] in fonts"

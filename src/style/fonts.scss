@@ -1,0 +1,10 @@
+/* 内置字体：Maple Mono NF CN（随应用打包，无需系统安装） */
+@font-face {
+    font-family: "Maple Mono NF CN";
+    src: url("../assets/fonts/MapleMono-NF-CN-Medium.ttf") format("truetype");
+    /* 只提供一个字重，声明范围让 400/500/600/700 都复用这份字形，避免浏览器合成加粗时乱跳 */
+    font-weight: 100 900;
+    font-style: normal;
+    /* 字体较大，用 swap 避免白屏等待 */
+    font-display: swap;
+}

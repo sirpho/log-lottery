@@ -137,7 +137,7 @@ defineExpose({
 }
 
 .temp-dialog {
-    width: min(468px, 92vw);
+    width: min(520px, 92vw);
     padding: 20px 24px 18px;
     border-radius: 18px;
     border: 2px solid #E6C68C;
@@ -217,10 +217,12 @@ defineExpose({
 
 .temp-field__label {
     flex: none;
-    width: 92px;
+    /* 文案不换行：按最长标签「设置中奖人数」留够宽度 */
+    width: 124px;
     text-align: right;
     font-size: 13px;
     line-height: 1.3;
+    white-space: nowrap;
     color: #8A5A2B;
 }
 
