@@ -816,8 +816,10 @@ export function useViewModel() {
     }
     onMounted(() => {
         init()
+        window.addEventListener('keydown', handleShortcutKeydown)
     })
     onUnmounted(() => {
+        window.removeEventListener('keydown', handleShortcutKeydown)
         nextTick(() => {
             cleanup()
         })
@@ -832,6 +834,47 @@ export function useViewModel() {
         }
         visible.value = false
         continueLottery()
+    }
+
+    /**
+     * @description: 空格快捷键：待抽奖时开始抽奖，抽奖中结束抽奖
+     */
+    function handleShortcutKeydown(event: KeyboardEvent) {
+        // 只响应空格（code 兼容中文/全角输入法，key 兼容旧浏览器）
+        if (event.code !== 'Space' && event.key !== ' ') {
+            return
+        }
+        // 长按重复触发只算一次
+        if (event.repeat) {
+            return
+        }
+        // 正在输入时不拦截，避免影响表单/弹幕等输入
+        const target = event.target as HTMLElement | null
+        if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
+            return
+        }
+        // 中奖弹窗打开时，空格不参与「继续」，避免误触跳过结果确认
+        // （同时阻止默认行为，否则焦点在关闭按钮上时按空格会把弹窗关掉）
+        if (visible.value) {
+            event.preventDefault()
+            return
+        }
+        // 页面上还有其它弹窗（临时抽奖、分批人数等）打开时，空格留给弹窗自己处理
+        if (document.querySelector('dialog[open], [role="dialog"], [role="alertdialog"]')) {
+            return
+        }
+        if (!canOperate.value || isStopping.value) {
+            return
+        }
+        // 阻止空格默认行为（滚动页面、触发当前聚焦按钮的点击）
+        if (currentStatus.value === LotteryStatus.ready) {
+            event.preventDefault()
+            startLottery()
+        }
+        else if (currentStatus.value === LotteryStatus.running) {
+            event.preventDefault()
+            stopLottery()
+        }
     }
 
     return {

@@ -23,9 +23,10 @@ Completing the above two steps allows normal use.
 
 ## Shortcuts
 
-Shortcuts are set up on the draw page.
+The draw page supports keyboard operation, so a full round can be finished without the mouse (shortcuts are ignored while the cursor is in an input field).
 
 | Shortcut | Description |
 | --- | --- |
-| Space | Enter Draw / Start / Draw Lucky Winner / Continue |
-| Esc | Cancel |
+| Space | When idle: start the draw; while drawing: stop the draw (draw the lucky winners, same as clicking the button) |
+
+Note: once the winner dialog is open, Space does not close it — click the close button in the top-right corner or the "Continue" button to confirm this round; pressing Space repeatedly during the 3-2-1 countdown does not trigger extra draws.
