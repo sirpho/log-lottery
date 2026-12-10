@@ -1,5 +1,9 @@
 # Operation Guide
 
+## Runtime Environment
+
+Chrome or Edge is recommended. Other browsers (some Safari versions, some vendor-customized browsers) may show differences in fonts, animations or sound effects.
+
 ## Steps
 
 1. Upon first entry, no data will be displayed. You can choose to use default data to view the overall display effect. It is recommended to import your own data for operation. The steps are as follows:

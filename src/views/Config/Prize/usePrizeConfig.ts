@@ -15,7 +15,9 @@ export function usePrizeConfig() {
     const prizeConfig = useStore().prizeConfig
     const personConfig = useStore().personConfig
     const globalConfig = useStore().globalConfig
-    const getAllPersonList = useStore().personConfig.getAllPersonList
+    // 人员名单是异步从 IndexedDB 读进来的，必须用 storeToRefs 保持响应式：
+    // 直接取值会拿到读取完成前的空数组快照，导致「内定人员」下拉框一直是空的
+    const { getAllPersonList } = storeToRefs(personConfig)
     const { getPrizeConfig: localPrizeList, getCurrentPrize: currentPrize } = storeToRefs(prizeConfig)
 
     const { getImageList: localImageList } = storeToRefs(globalConfig)

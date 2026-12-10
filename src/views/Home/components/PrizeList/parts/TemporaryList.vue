@@ -9,6 +9,8 @@ const props = defineProps<{
     temporaryPrize: IPrizeConfig
     /** 临时奖当前的中奖人数，删除时提示用户会被一并清空 */
     temporaryWinnerCount?: number
+    /** 是否正在抽奖：抽奖中临时奖不可编辑（也不能新增，见使用处） */
+    isDrawing?: boolean
     addTemporaryPrize: () => void
     deleteTemporaryPrize: () => void
 }>()
@@ -77,13 +79,13 @@ const percent = computed(() => {
           </div>
 
           <div class="prize-item-actions">
-            <div class="tooltip tooltip-left" :data-tip="t('tooltip.edit')">
-              <button class="prize-mini-btn" type="button" @click.stop="addTemporaryPrize">
+            <div class="tooltip tooltip-left" :data-tip="isDrawing ? t('tooltip.temporaryLocked') : t('tooltip.edit')">
+              <button class="prize-mini-btn" type="button" :disabled="isDrawing" @click.stop="addTemporaryPrize">
                 <SvgIcon name="edit" size="11px" />
               </button>
             </div>
-            <div class="tooltip tooltip-left" :data-tip="t('tooltip.delete')">
-              <button class="prize-mini-btn" type="button" @click.stop="requestDelete">
+            <div class="tooltip tooltip-left" :data-tip="isDrawing ? t('tooltip.temporaryLocked') : t('tooltip.delete')">
+              <button class="prize-mini-btn" type="button" :disabled="isDrawing" @click.stop="requestDelete">
                 <SvgIcon name="delete" size="11px" />
               </button>
             </div>

@@ -1,4 +1,5 @@
 <script setup lang='ts'>
+import type { IPersonConfig, IPrizeConfig } from '@/types/storeType'
 import { Grip } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
@@ -7,6 +8,7 @@ import CustomDialog from '@/components/Dialog/index.vue'
 import { HoverTip } from '@/components/index'
 import EditSeparateDialog from '@/components/NumberSeparate/EditSeparateDialog.vue'
 import PageHeader from '@/components/PageHeader/index.vue'
+import DesignatedPersonSelect from './DesignatedPersonSelect.vue'
 import { usePrizeConfig } from './usePrizeConfig'
 
 const {
@@ -86,6 +88,12 @@ watch(deleteAllPending, (pending) => {
         deleteAllDialogRef.value?.showDialog()
     }
 })
+
+// 内定人员变更：先落库到奖项上，再交给 composable 校验（同奖项去重、跨奖项冲突、已中奖）
+function changeDesignatedList(item: IPrizeConfig, value: IPersonConfig[]) {
+    item.designatedList = value
+    handleDesignatedChange(item)
+}
 </script>
 
 <template>
@@ -235,19 +243,14 @@ watch(deleteAllPending, (pending) => {
         </label>
         <label class="w-full max-w-xs form-control">
           <div class="label">
-            <span class="label-text">内定人员</span>
+            <span class="label-text">{{ t('table.designatedPerson') }}</span>
           </div>
-          <select
-            v-model="item.designatedList" class="truncate select select-warning select-sm" multiple size="1"
-            @change="handleDesignatedChange(item)"
-          >
-            <option
-              v-for="personItem in getAllPersonList" :key="personItem.id" :title="personItem.name" class="w-full max-w-full"
-              :value="personItem" :disabled="isDesignatedDisabled(item, personItem)"
-            >
-              <span class="truncate w-option-xs">{{ personItem.name }}</span>
-            </option>
-          </select>
+          <DesignatedPersonSelect
+            :model-value="item.designatedList || []"
+            :persons="getAllPersonList"
+            :is-person-disabled="(person: IPersonConfig) => isDesignatedDisabled(item, person)"
+            @update:model-value="(value: IPersonConfig[]) => changeDesignatedList(item, value)"
+          />
         </label>
         <label class="w-full max-w-xs form-control">
           <div class="label">

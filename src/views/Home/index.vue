@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Dialog, DialogDescription, DialogPanel, DialogTitle } from '@headlessui/vue'
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import backgroundImage from '@/assets/images/background.jpg'
 import closeIcon from '@/assets/images/lottery/close.png'
@@ -14,7 +14,7 @@ import { useViewModel } from './useViewModel'
 import 'vue-toast-notification/dist/theme-sugar.css'
 
 const viewModel = useViewModel()
-const { visible, title, luckyTargets, luckyTargetsColumns, handleClose, tableData, currentStatus, showCount, countText, isStopping, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal } = viewModel
+const { visible, title, luckyTargets, luckyTargetsColumns, handleClose, tableData, currentStatus, isDrawing, showCount, countText, isStopping, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal } = viewModel
 const globalConfig = useStore().globalConfig
 
 const { t } = useI18n()
@@ -24,6 +24,10 @@ const { getTopTitle: topTitle, getTitleColor: titleColor } = storeToRefs(globalC
 const listStyle = computed(() => ({
     gridTemplateColumns: `repeat(${luckyTargetsColumns.value}, minmax(0, 1fr))`,
 }))
+
+// 中奖弹窗打开时默认把焦点放在面板本身：HeadlessUI 默认会聚焦第一个可聚焦元素（右上角关闭按钮），
+// 用键盘（空格/Tab）操作过之后浏览器会给它画一圈默认焦点框，看起来像按钮多了个边框
+const winPanelRef = ref<HTMLElement | null>(null)
 </script>
 
 <template>
@@ -64,13 +68,13 @@ const listStyle = computed(() => ({
       :quit-lottery="quitLottery"
     />
 
-    <PrizeList class="prize-layer" />
+    <PrizeList class="prize-layer" :is-drawing="isDrawing" />
 
     <!-- 层级需高于操作按钮（#menu 为 z-index:100），否则中奖弹框出现时按钮会盖在弹框之上 -->
-    <Dialog :open="visible" class="relative z-[200]" @close="handleClose">
+    <Dialog :open="visible" :initial-focus="winPanelRef" class="relative z-[200]" @close="handleClose">
       <div class="win-backdrop" aria-hidden="true" />
       <div class="win-wrapper">
-        <DialogPanel class="win-panel" :style="{ backgroundImage: `url(${winBg})` }">
+        <DialogPanel ref="winPanelRef" class="win-panel" tabindex="-1" :style="{ backgroundImage: `url(${winBg})` }">
           <button class="win-close" type="button" aria-label="close" @click="handleClose">
             <img :src="closeIcon" alt="">
           </button>
@@ -275,6 +279,8 @@ const listStyle = computed(() => ({
     0 24px 70px rgba(90, 0, 0, 0.45);
   animation: win-panel-in 0.42s cubic-bezier(0.22, 1.2, 0.4, 1) both;
   overflow: hidden;
+  /* 面板自身接收初始焦点（tabindex=-1），不需要焦点框 */
+  outline: none;
 }
 
 @keyframes win-panel-in {
@@ -316,6 +322,13 @@ const listStyle = computed(() => ({
 
   &:active {
     transform: rotate(90deg) scale(0.96);
+  }
+
+  /* 键盘聚焦时也不显示任何焦点提示（浏览器默认焦点框 + 自定义圆环都去掉）；
+     弹窗打开时焦点已默认落在面板上，这里只是不让 Tab 过去时出现视觉噪点 */
+  &:focus,
+  &:focus-visible {
+    outline: none;
   }
 }
 

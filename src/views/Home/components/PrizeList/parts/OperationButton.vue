@@ -2,6 +2,8 @@
 import { useI18n } from 'vue-i18n'
 
 defineProps<{
+    /** 是否正在抽奖：抽奖中不允许新增临时奖 */
+    isDrawing?: boolean
     addTemporaryPrize: () => void
 }>()
 const { t } = useI18n()
@@ -20,8 +22,8 @@ const prizeShow = defineModel('prizeShow', {
             <SvgIcon name="arrow_left" size="16px" />
           </button>
         </div>
-        <div class="tooltip tooltip-right" :data-tip="t('tooltip.addActivity')">
-          <button class="prize-op-btn" type="button" @click="addTemporaryPrize">
+        <div class="tooltip tooltip-right" :data-tip="isDrawing ? t('tooltip.temporaryLocked') : t('tooltip.addActivity')">
+          <button class="prize-op-btn" type="button" :disabled="isDrawing" @click="addTemporaryPrize">
             <SvgIcon name="add" size="16px" />
           </button>
         </div>
@@ -65,6 +67,15 @@ const prizeShow = defineModel('prizeShow', {
 
   &:active {
     transform: scale(0.96);
+  }
+
+  /* 抽奖进行中：新增临时奖按钮置灰不可点 */
+  &:disabled {
+    opacity: 0.45;
+    color: #B08E6C;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 2px 8px rgba(150, 90, 30, 0.12);
   }
 }
 </style>

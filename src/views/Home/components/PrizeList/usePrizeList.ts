@@ -1,11 +1,17 @@
 import type { IPrizeConfig } from '@/types/storeType'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref } from 'vue'
+import { useToast } from 'vue-toast-notification'
 import i18n from '@/locales/i18n'
 
 import useStore from '@/store'
 
-export function usePrizeList(temporaryPrizeRef: any) {
+/**
+ * @param temporaryPrizeRef 临时奖弹框实例
+ * @param isDrawing 是否正在抽奖：抽奖中不允许编辑/新增临时奖（未抽奖、抽完奖才可操作）
+ */
+export function usePrizeList(temporaryPrizeRef: any, isDrawing?: () => boolean) {
+    const toast = useToast()
     const prizeConfig = useStore().prizeConfig
     const personConfig = useStore().personConfig
     const globalConfig = useStore().globalConfig
@@ -26,6 +32,17 @@ export function usePrizeList(temporaryPrizeRef: any) {
     const prizeShow = ref(structuredClone(isShowPrizeList.value))
 
     function addTemporaryPrize() {
+        // 抽奖进行中禁止打开临时奖弹框（编辑与新增是同一个入口）
+        if (isDrawing?.()) {
+            toast.open({
+                message: i18n.global.t('error.temporaryPrizeLocked'),
+                type: 'warning',
+                position: 'top-right',
+                duration: 3000,
+            })
+
+            return
+        }
         temporaryPrizeRef.value.showDialog()
     }
 

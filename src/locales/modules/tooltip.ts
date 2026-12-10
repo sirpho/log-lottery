@@ -17,6 +17,7 @@ export const tooltipEn = {
     uploadImage: 'Upload Image',
     pleaseGoto: 'Please go to',
     onceNumberMax: 'If no batch is configured, all remaining winners of this prize are extracted at once. Click the numbers to split them into batches',
+    temporaryLocked: 'The lottery is in progress, the temporary prize cannot be changed',
 }
 
 export const tooltipZhCn = {
@@ -38,6 +39,7 @@ export const tooltipZhCn = {
     uploadImage: '上传图片',
     pleaseGoto: '请先前往',
     onceNumberMax: '不设置分批时，一次即可抽完该奖项剩余的全部人数；需要分成多批上台，点击数字设置分批断点即可',
+    temporaryLocked: '抽奖进行中，暂不可修改临时奖',
 }
 
 export const tooltip = {

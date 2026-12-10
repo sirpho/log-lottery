@@ -28,6 +28,7 @@ export const errorEn = {
     designatedAlreadyWon: '"{name}" has already won "{prize}" and cannot be designated again',
     designatedDuplicate: 'Duplicate designated person has been removed',
     cancelPrizeUsed: 'Unchecked "drawn": {count} winner record(s) of this prize have been cleared',
+    temporaryPrizeLocked: 'The lottery is in progress. Please edit or add a temporary prize after this round ends',
 }
 
 export const errorZhCn = {
@@ -60,6 +61,7 @@ export const errorZhCn = {
     designatedAlreadyWon: '「{name}」已获得「{prize}」，不能再内定',
     designatedDuplicate: '已移除重复的内定人员',
     cancelPrizeUsed: '已取消「已抽取」，同时清空该奖项的 {count} 条中奖记录',
+    temporaryPrizeLocked: '正在抽奖，请在本轮抽奖结束后再编辑或新增临时奖',
 }
 
 export const error = {

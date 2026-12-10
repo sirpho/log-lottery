@@ -6,6 +6,9 @@ import TemporaryDialog from './parts/TemporaryDialog.vue'
 import TemporaryList from './parts/TemporaryList.vue'
 import { usePrizeList } from './usePrizeList'
 
+// 正在抽奖时禁止编辑/新增临时奖（未抽奖或已抽完才可操作）
+const props = withDefaults(defineProps<{ isDrawing?: boolean }>(), { isDrawing: false })
+
 const temporaryPrizeRef = ref()
 const {
     temporaryPrize,
@@ -22,7 +25,7 @@ const {
     localPrizeList,
     isMobile,
     selectedPrize,
-} = usePrizeList(temporaryPrizeRef)
+} = usePrizeList(temporaryPrizeRef, () => props.isDrawing)
 </script>
 
 <template>
@@ -43,6 +46,7 @@ const {
         v-if="temporaryPrize.isShow"
         :temporary-prize="temporaryPrize"
         :temporary-winner-count="temporaryWinnerCount"
+        :is-drawing="props.isDrawing"
         :add-temporary-prize="addTemporaryPrize"
         :delete-temporary-prize="deleteTemporaryPrize"
       />
@@ -56,7 +60,10 @@ const {
         :add-temporary-prize="addTemporaryPrize"
       />
     </div>
-    <OperationButton v-if="!temporaryPrize.isShow" v-model:prize-show="prizeShow" :add-temporary-prize="addTemporaryPrize" />
+    <OperationButton
+      v-if="!temporaryPrize.isShow" v-model:prize-show="prizeShow"
+      :is-drawing="props.isDrawing" :add-temporary-prize="addTemporaryPrize"
+    />
   </div>
 </template>
 

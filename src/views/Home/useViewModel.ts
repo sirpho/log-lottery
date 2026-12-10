@@ -47,6 +47,9 @@ export function useViewModel() {
     let objects: any = []
     // 页面数据初始值
     const currentStatus = ref<LotteryStatus>(LotteryStatus.init) // 0为初始状态， 1为抽奖准备状态，2为抽奖中状态，3为抽奖结束状态
+    // 正在抽奖（卡片滚动中，含 3-2-1 停止倒计时）：此期间不允许编辑/新增临时奖
+    // 未抽奖（ready/init）与抽完奖（结果确认后回到 ready）都视为可编辑
+    const isDrawing = computed(() => currentStatus.value === LotteryStatus.running)
     const tableData = ref<any[]>([])
     const luckyTargets = ref<any[]>([])
     // 中奖弹框列数：每 5 人占一列（1-5 单列，6-10 双列……），最多 4 列（超出则纵向滚动）
@@ -886,6 +889,7 @@ export function useViewModel() {
         stopLottery,
         tableData,
         currentStatus,
+        isDrawing,
         isInitialDone,
         titleFont,
         titleFontSyncGlobal,

@@ -282,6 +282,17 @@ $text-sub: #B08E6C;
     color: #A60A10;
 }
 
+/* 抽奖进行中：临时奖编辑/删除按钮置灰且不可点（.prize-item .prize-mini-btn:disabled 与上面的 is-current 规则同权重，靠顺序覆盖） */
+.prize-item .prize-mini-btn:disabled {
+    opacity: 0.45;
+    color: #B08E6C;
+    background: rgba(248, 240, 228, 0.9);
+    border-color: rgba(217, 174, 106, 0.6);
+    transform: none;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
 .prize-item.is-temporary.is-used {
     opacity: 0.78;
     filter: grayscale(0.3);
