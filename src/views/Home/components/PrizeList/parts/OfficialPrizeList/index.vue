@@ -2,7 +2,9 @@
 import type { IPrizeConfig } from '@/types/storeType'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'vue-toast-notification'
 import defaultPrizeImage from '@/assets/images/龙.png'
+import i18n from '@/locales/i18n'
 import useStore from '@/store'
 import { useGsap } from './useGsap'
 
@@ -11,6 +13,8 @@ const props = defineProps<{
     localPrizeList: IPrizeConfig[]
     currentPrize: IPrizeConfig
     temporaryPrizeShow: boolean
+    /** 是否正在抽奖：抽奖中不允许切换当前奖项 */
+    isDrawing?: boolean
     addTemporaryPrize: () => void
 }>()
 
@@ -21,6 +25,7 @@ const isScroll = ref(false)
 const liRefs = ref([])
 
 const { t } = useI18n()
+const toast = useToast()
 const prizeConfig = useStore().prizeConfig
 
 const {
@@ -79,12 +84,26 @@ function getPercent(item: IPrizeConfig) {
 
 const isCurrent = (item: IPrizeConfig) => props.currentPrize?.id === item.id
 
-// 点击切换当前抽取奖项（已抽满的奖项不可切换）
+// 抽奖进行中：除当前奖项外的卡片不允许切换（置灰 + 不可点提示）
+const isSwitchLocked = (item: IPrizeConfig) => Boolean(props.isDrawing) && !isCurrent(item)
+
+// 点击切换当前抽取奖项（已抽满的奖项、抽奖进行中的奖项不可切换）
 function handleSelectPrize(item: IPrizeConfig) {
     if (item.isUsed || item.isUsedCount >= item.count) {
         return
     }
     if (isCurrent(item)) {
+        return
+    }
+    // 抽奖进行中禁止切换奖项，否则会打乱本轮抽奖的奖项与人员池
+    if (props.isDrawing) {
+        toast.open({
+            message: i18n.global.t('error.prizeSwitchLocked'),
+            type: 'warning',
+            position: 'top-right',
+            duration: 3000,
+        })
+
         return
     }
     prizeConfig.setCurrentPrize(item)
@@ -121,7 +140,12 @@ watch([prizeShow, () => props.temporaryPrizeShow, totalCount], (val) => {
               ref="liRefs"
               :key="item.id"
               class="prize-item"
-              :class="{ 'is-current': isCurrent(item), 'is-used': item.isUsed || item.isUsedCount >= item.count }"
+              :class="{
+                'is-current': isCurrent(item),
+                'is-used': item.isUsed || item.isUsedCount >= item.count,
+                'is-locked': isSwitchLocked(item),
+              }"
+              :title="isSwitchLocked(item) ? t('tooltip.prizeSwitchLocked') : ''"
               @click="handleSelectPrize(item)"
             >
               <figure class="prize-thumb">

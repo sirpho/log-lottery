@@ -57,6 +57,7 @@ const {
         :local-prize-list="localPrizeList"
         :current-prize="currentPrize"
         :is-mobile="isMobile"
+        :is-drawing="props.isDrawing"
         :add-temporary-prize="addTemporaryPrize"
       />
     </div>
